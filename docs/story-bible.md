@@ -91,8 +91,10 @@ once: the ten on the docket, 77 you find for yourself in the manifests, 12 the p
   twenty years buying the lease of that pump off widows. If the duel was given, so was the pump. The book he has read eleven times is his accounts.
 - **Ambrose Medina**, your father, who drove for Arc Ten in the first duel. He knew Bettany gave it to him. In year 100 he went to tell the Watch, to be kind to her. The night
   watchman took his statement and walked him home by way of Lock Six. The watchman was Silvestri.
-- **Thea Silvestri**, 35, the post, your wife. Silvestri's cousin's granddaughter; she calls him Uncle. She believed him about you. You have two children, **Fen**, 3, and **Marlowe**,
-  born after you were sent away.
+- **Thea Silvestri**, 35, the post. The one you walked home from school, seventeen years ago; you missed the leavers' dance for a bout, and neither of you ever said anything. You
+  were never married, to each other or anyone. Silvestri's cousin's granddaughter; she calls him Uncle, and believed him about you.
+- **Fen**, 3, and **Marlowe**, 1, orphans, wards of the School on Arc Twelve. Thea reads to them on Fridays. Their father, Rafael Traore, owed the Slate, took double shifts on the hull
+  to pay it, and died there. You have no children of your own.
 - **Seamus Bartosz**, 40, carpenter, KETTLEDRUM, number 7. Your friend for twenty years. He mends clocks for people who haven't asked. A year ago he put a spring in your cradle, won, and
   swore you were paid to lose. He has three children and Silvestri has his berth.
 - **Abena Grundy**, 52, CANTILEVER, number 4, who taught you to box. She saw Seamus at the cradle and was paid not to have.
@@ -101,11 +103,11 @@ once: the ten on the docket, 77 you find for yourself in the manifests, 12 the p
 | After | What happens |
 |---|---|
 | RIVET | Wren brings the ships' manifests, and you learn to find work in other people's quarrels. Silvestri takes the next seat on the shuttle and invites you to the Cold Store. Seamus mends your clock. |
-| AUROCH | Thea, on the mail shuttle: you never wrote. You write every Sunday. Abena, with a new pupil. |
+| AUROCH | Thea, on the mail shuttle: you never wrote. You have written every Sunday since you were sent away. Abena, with a new pupil. |
 | FURNACE | Silvestri offers you your transfer home for putting your hands down. You leave the money on the table. Wren finds your father's name in the roll, and Bettany drops a cup. |
-| KESTREL | The Small Hours Cup, four rounds, in front of the stewards. Thea brings Fen. |
+| KESTREL | The Small Hours Cup, four rounds, in front of the stewards, in the hall where you were at school. Thea is in the back row, with Fen. |
 | STILETTO | Fifty-two letters in a locker on Arc Ten. A warning from Silvestri, delivered by TENTERHOOK. |
-| CADENCE | Dov asks to be taught. Thea has a berth on the mail for one night, and Dov takes your bout so you can hold your child. The spring was in the cradle. He dies in it. You finish his bout for him in the Well. |
+| CADENCE | Dov asks to be taught. The old lamp room at the School has one night left and a band, and Dov takes your bout so you can have the dance you missed. The spring was in the cradle. He dies in it. You finish his bout for him in the Well. |
 | CYCLONE | You call Seamus out in his own den. He tells it, with the Watch listening. Thea had told her uncle it wouldn't be you in there; he had time to stop it. She goes. |
 | BULWARK | The Council asks what the difference is between you and Silvestri, and it depends how you got your work. Abena asks to be beaten, and writes down what she saw. Your name is cleared. She gives you your father's wraps. |
 | VESPER | The twelfth page. HESTIA KOROMA fights to keep it buried, till she learns it was murder. Thea comes back with his accounts: "Lock Six. One man. No charge." |
@@ -113,6 +115,8 @@ once: the ten on the docket, 77 you find for yourself in the manifests, 12 the p
 
 **The last choice.** IRONMONGER is down, the bell has gone, and the cradle has jammed. *Put your hands down*, as Bettany did, and he goes to the brig on foot. *Hit him again*, and
 he's dead, the Clerk can't say that it is settled, and nobody cheers. Thea is there either way. The game doesn't score it.
+
+**Turnover day.** You go home to Arc Eleven, to a family berth. You and Thea are together at last, and take in Fen and Marlowe.
 
 **What it's about.** Silvestri sells people their own quarrels. So do you. A quarrel you settle honestly ends with two people having supper; one you lied into the ring
 doesn't. Two endings of the same trade, and knowing when to put your hands down.
@@ -127,6 +131,14 @@ leaves **bad blood**: harder opponents, worse endings to quarrels, and the Counc
 - **In a scrappers' den**: behind the Cold Store, under the Queue, the Slag Pit. No Clerk, no doctor, nobody to stop it, a harder bout, and more than half as much again.
 
 The other side hires the best of the hundred it can get, from the lowest eight you haven't met, so the climb goes up the board. Win or lose, a found quarrel is settled. A job the plot brings has to be won.
+
+## Milestones, gear and small fights (RSB-T174)
+
+Most bouts can be won by boxing well. **Milestones** can't, or hardly: the other corner has gear of its own. AUROCH carries mark 1; FURNACE 2; HALYARD and CADENCE 3; KETTLEDRUM and BULWARK 4;
+SOVEREIGN and IRONMONGER 5. The page says which is next, how many bouts away it is, and what mark your Scrapper is. Turn up short and you're asked twice.
+
+**Gear** is bought in the workshop: fists, plating, cells and motors, five marks each, from door knockers to docking clamps. **Small fights** pay for it: every ship's den has a house machine that isn't on the
+board, and three of them are open every night, an easy one, a fair one and a hard one, as often as you like. They settle nothing, don't count towards the hundred, and always pay for the damage.
 
 | Wins | You are |
 |---|---|

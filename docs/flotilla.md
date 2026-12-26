@@ -177,7 +177,7 @@ Stores, where everything is counted twice. 907 aboard, 101 crew. Bad blood with 
 
 ### Arc Eleven, the *Common Thread*
 
-The Looms. Everybody aboard is wearing some of it. 971 aboard, 127 crew. Bad blood with Arc Nine: 84 transfers refused between them, and 10 matters taken to the Well.
+The Looms. Everybody aboard is wearing some of it. 969 aboard, 127 crew. Bad blood with Arc Nine: 84 transfers refused between them, and 10 matters taken to the Well.
 
 | Post | Name | Age | Gen |
 |---|---|---|---|
@@ -193,7 +193,7 @@ The Looms. Everybody aboard is wearing some of it. 971 aboard, 127 crew. Bad blo
 
 ### Arc Twelve, the *Small Hours*
 
-The School, and a great many children. 1,029 aboard, 125 crew. Bad blood with Arc Four: 73 transfers refused between them, and 11 matters taken to the Well.
+The School, and a great many children. 1,031 aboard, 125 crew. Bad blood with Arc Four: 73 transfers refused between them, and 11 matters taken to the Well.
 
 | Post | Name | Age | Gen |
 |---|---|---|---|

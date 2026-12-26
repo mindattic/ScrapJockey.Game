@@ -27,7 +27,7 @@ PEOPLE = {
     "Sunniva": "a guarded woman of 40, watch officer, dark hair cut short, plain dark uniform with a high collar, strong nose, tired steady eyes",
     "Abara": "a decent cornered Nigerian man of 44, captain, close-cropped hair greying at the temples, dark naval greatcoat, heavy with responsibility",
     "Sharie": "an elegant resolute woman of 29, weaver, long braids wrapped in a patterned woven shawl, woven wedding sash over a plain dress",
-    # The plot (RSB-T163): the one behind it, the wife who carries the post, the old teacher and the old friend.
+    # The plot (RSB-T163): the one behind it, the old flame, who carries the post, the old teacher and the old friend.
     "Silvestri": "a soft-spoken well-groomed man of 61, tile layer turned racketeer, combed silver hair, heavy eyelids, neat knitted waistcoat under a good dark coat, a small worn book in his breast pocket, patient unfriendly smile",
     "Thea": "a wry striking adult woman of 34, postal runner, dark hair cropped at one side, broken-in leather driving harness over a collared work shirt, half a smile, watchful",
     "Abena": "a tall proud Ghanaian woman of 52, veteran boxing teacher and hull rigger, close-cropped grey hair, tool harness over a thick jersey, folded arms, disappointed eyes",

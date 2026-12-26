@@ -470,6 +470,19 @@ def write(p):
     return " ".join(out)
 
 
+# The story's own (RSB-T173). Nine and Thea were at school together and never married: chance had them married, with two children. The children are Rafael
+# Traore's instead, who died in year 119, and they live at the School till the story's last page.
+nine, thea = (next(p for p in alive if p.name == n and p.arc == 11 and p.gen == 3) for n in ("Albin Takahashi", "Thea Silvestri"))
+rafael = next(p for p in people if p.name == "Rafael Traore" and p.arc == 12 and p.died == 119 and not p.kids and not p.mate)
+assert nine.mate is thea and [k.first for k in nine.kids] == ["Fen", "Marlowe"]
+rafael.kids = nine.kids
+nine.kids, thea.kids, nine.mate, thea.mate = [], [], None, None
+for k in rafael.kids:
+    k.ma, k.pa, k.last, k.arc, k.home = rafael, None, rafael.last, rafael.arc, rafael.arc
+    k.born = min(k.born, 119)
+    k.notes.append((119, "A ward of the School since year 119, when their father died on the hull. Is read to on Fridays by Thea Silvestri."))
+nine.notes.append((103, "Walked Thea Silvestri home from school for two years.")); thea.notes.append((103, "Was walked home from school for two years by Albin Takahashi. Has never married."))
+
 for p in alive: p.bio = write(p)
 for (nm, y, said), a in zip(N.ANNOUNCERS, (9, 1, 2, 7, 10, 4, 12, 8, 6, 3, 5, 11)):     # one from each ship
     p = max((q for q in alive if q.name == nm and q.arc == a), key=lambda q: q.age())
@@ -554,7 +567,7 @@ for p in alive:
     if p.gang is not None: rel.append((gang_id(p.gang), "member-of"))
     rel += sorted({(ids[q.i], "bad-blood-with") for _, q, _ in p.grudge if q.i in ids and q is not p})
     ent(ids[p.i], "character", p.full, p.bio, d, rel, [f"gen-{p.gen}", ship_id(p.arc)] + (["scrap-jockey", "top-100"] if p.rec else []) + (["bridge-crew"] if p.post else []) + (["announcer"] if p.title else []) + (["canon"] if p.canon else []) + ([slug(p.status)] if p.status != "aboard" else []))
-ent("nine", "character", "Nine", "The Scrap Jockey of Arc Nine, for hire, and the anti-hero of the story. Generation 3. Never named or described; people say 'Nine'. Drives ARC-9. Unranked until the soup is settled.", dict(generation=3, ship="Arc Nine"),
+ent("nine", "character", "Nine", "The Scrap Jockey of Arc Nine, for hire: Albin Takahashi, of Arc Eleven, struck off for a bout Nine never threw. Generation 3. People say 'Nine'. Drives ARC-9. Unranked until the soup is settled.", dict(generation=3, ship="Arc Nine"),
     [(ship_id(9), "lives-aboard"), ("bettany-roake", "trained-by")], ["canon", "scrap-jockey", "gen-3"])
 have = {e["id"] for e in ents}
 assert len(have) == len(ents), [k for k, v in collections.Counter(e["id"] for e in ents).items() if v > 1][:5]

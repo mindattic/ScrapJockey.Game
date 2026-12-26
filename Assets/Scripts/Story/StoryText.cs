@@ -49,7 +49,7 @@ namespace ScrapJockey
                 case Who.Abara: return "THE COUNCIL";
                 case Who.Sharie: return "THE BRIDE, SO THEY SAY";
                 case Who.Silvestri: return "A TILE LAYER";
-                case Who.Thea: return "THE POST, AND YOUR WIFE";
+                case Who.Thea: return "THE POST, AND AN OLD FLAME";
                 case Who.Abena: return "TAUGHT YOU TO BOX";
                 case Who.Seamus: return "YOUR OLD FRIEND";
                 case Who.Officer: return "THE WATCH, NAME WITHHELD";
