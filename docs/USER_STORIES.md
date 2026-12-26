@@ -174,4 +174,11 @@ _Nothing recorded yet._
 | RSB-T151 | 2026-12-26 | fix | closed | The crowd can be seen from the bell, and each of them cheers, winces or jeers in their own time | a9441ba |
 | RSB-T152 | 2026-12-26 | feature | closed | Owner 2026-12-26: some bouts might only have 5 people, standing in the pit next to the ring; the crowd matters to the feel of the game; double the variety of audience members | children done |
 | RSB-T153 | 2026-12-26 | feature | closed | Small bouts are watched by a few people standing in the pit, and the crowd has twice as many different people | 2c881db |
-| RSB-T154 | 2026-12-26 | docs | open | Story list brought up to date | — |
+| RSB-T154 | 2026-12-26 | docs | closed | Story list brought up to date | a025a8c |
+| RSB-T155 | 2026-12-26 | feature | open | Intake works as one: wire its features together and prove the epic's acceptance end to end | — |
+| RSB-T156 | 2026-12-26 | feature | open | Owner 2026-12-26: ScrapJockey has a dedicated server of its own in the repo ScrapJockey.Host that anybody can put up easily: on Hetzner, on a game panel, or handed to G-Portal | — |
+| RSB-T157 | 2026-12-26 | feature | open | One download runs a ScrapJockey server, set up by one settings file, wherever it is put | — |
+| RSB-T158 | 2026-12-26 | feature | closed | ScrapJockey.Host builds the server: the .NET room server moves out of the game repo; the fight rules stay the game's own source. A Linux and a Windows package with a settings file, a health check, logs and a clean stop | 8a0301b |
+| RSB-T159 | 2026-12-26 | feature | open | A container image and a Pterodactyl/Pelican egg for the ScrapJockey server, with the port and settings filled in by the panel | — |
+| RSB-T160 | 2026-12-26 | feature | closed | One command puts the ScrapJockey server on Hetzner or updates it, checks it answers, and goes back to the last one if it doesn't | fc8d091 |
+| RSB-T161 | 2026-12-26 | feature | open | What G-Portal needs to list ScrapJockey: the server files, ports, start line, settings, and memory and processor use by number of players | — |
