@@ -181,4 +181,14 @@ _Nothing recorded yet._
 | RSB-T158 | 2026-12-26 | feature | closed | ScrapJockey.Host builds the server: the .NET room server moves out of the game repo; the fight rules stay the game's own source. A Linux and a Windows package with a settings file, a health check, logs and a clean stop | 8a0301b |
 | RSB-T159 | 2026-12-26 | feature | open | A container image and a Pterodactyl/Pelican egg for the ScrapJockey server, with the port and settings filled in by the panel | — |
 | RSB-T160 | 2026-12-26 | feature | closed | One command puts the ScrapJockey server on Hetzner or updates it, checks it answers, and goes back to the last one if it doesn't | fc8d091 |
-| RSB-T161 | 2026-12-26 | feature | open | What G-Portal needs to list ScrapJockey: the server files, ports, start line, settings, and memory and processor use by number of players | — |
+| RSB-T161 | 2026-12-26 | feature | closed | What G-Portal needs to list ScrapJockey: the server files, ports, start line, settings, and memory and processor use by number of players | 7879380 |
+| RSB-T162 | 2026-12-26 | feature | closed | Owner 2026-12-26: a protagonist, an antagonist and a story within the flotilla's, running between the side matters and the gambling, over at least 100 Scrapper battles, with threads of revenge, love and death | children done |
+| RSB-T163 | 2026-12-26 | feature | closed | The bible gets a hero, a villain and the threads of revenge, love and death across a hundred bouts | a56696e |
+| RSB-T164 | 2026-12-26 | feature | closed | Every jockey of the hundred can be fought: a Scrapper of its own, a matter, and a strength that climbs | dceb629 |
+| RSB-T165 | 2026-12-26 | feature | closed | The docket runs a hundred bouts in chapters, with the plot's scenes between them, saved and resumed | b70472f |
+| RSB-T166 | 2026-12-26 | feature | closed | Owner 2026-12-26: an options screen with video, graphics and sound settings | children done |
+| RSB-T167 | 2026-12-26 | feature | closed | OPTIONS on the title and pause menus: video, graphics and sound settings, kept between sessions | 1d1a4bc |
+| RSB-T168 | 2026-12-26 | feature | closed | Owner 2026-12-26: a reason for the thousands of people: the ships' manifests, and finding work by exploiting disagreements, convincing people to settle their differences in the Scrappers' Den | children done |
+| RSB-T169 | 2026-12-26 | feature | closed | Everyone aboard, by ship: work, family, temper and who they are at odds with | 949d587 |
+| RSB-T170 | 2026-12-26 | feature | closed | Pick a quarrel off the manifest, win over both sides, and it is fought in the Den: a lie always works and costs bad blood | b447baf |
+| RSB-T171 | 2026-12-26 | feature | closed | Jobs are fought aboard the other side's ship: a sanctioned hall with bunting and chairs, or a low den with pipes, crates and a standing crowd; plus the knock-out cup. | 8d5525b |
