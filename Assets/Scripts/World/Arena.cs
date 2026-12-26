@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace ScrapJockey
 {
+    /// <summary>Where a bout is held: the Well; an assembly hall aboard one of the other ships; or a scrappers' den, behind something (RSB-T164).</summary>
+    public enum Venue { Well, Hall, Den }
+
     /// <summary>
     /// The wireframe ring (RSB-T2): a gridded canvas, three ropes on posts, a lighting truss overhead and, round
     /// it, the Well: the drained tank every matter is fought in (RSB-T92), as full as the matter is important. It's all real 3D, so dodging and ducking move the near ropes against the far crowd -
@@ -13,6 +16,93 @@ namespace ScrapJockey
         const float HalfW = 3.2f, Near = -3.6f, Far = 2.9f;
         public static Arena I { get; private set; }
         float excitement;
+
+        readonly GameObject[] rooms = new GameObject[3];
+        GameObject lamps;
+        Venue venue;
+
+        /// <summary>Puts the ring in another room. Fill lets the people in afterwards.</summary>
+        public void Dress(Venue v)
+        {
+            venue = v;
+            for (int i = 0; i < rooms.Length; i++) rooms[i].SetActive(i == (int)v);
+            lamps.SetActive(v != Venue.Den);
+        }
+
+        const float DenW = 5.4f, DenFar = 5f, DenHigh = 3.5f, HallW = 10.5f, HallFar = 10.5f, HallHigh = 6.6f;
+
+        /// <summary>A store room: plates close on every side, pipes low overhead, crates stacked in the corners, one lamp on a flex.</summary>
+        static GameObject DenLines(Transform parent)
+        {
+            var sb = new ShapeBuilder();
+            Walls(sb, DenW, DenFar, DenHigh, 1.35f);
+            for (int i = 0; i < 4; i++)
+            {
+                // Pipes along the ceiling, with a collar every so often.
+                float x = -3.9f + i * 2.6f, y = DenHigh - 0.25f - 0.12f * (i % 2);
+                for (int s = -1; s <= 1; s += 2) sb.Line(new Vector3(x + s * 0.12f, y, -3f), new Vector3(x + s * 0.12f, y, DenFar), 1);
+                for (float z = 0f; z < DenFar; z += 1.6f) sb.Circle(new Vector3(x, y, z), Vector3.right, Vector3.up, 0.17f, 8, 1);
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                sb.Box(new Vector3(s * 4.8f, Pit + 0.45f, 4.4f), new Vector3(0.9f, 0.9f, 0.9f), 1, 1);
+                sb.Box(new Vector3(s * 4.7f, Pit + 1.25f, 4.45f), new Vector3(0.7f, 0.7f, 0.7f), 1, 1);
+                sb.Box(new Vector3(s * 3.75f, Pit + 0.35f, 4.5f), new Vector3(0.8f, 0.7f, 0.7f), 1, 1);
+            }
+            // The door everybody will leave by, and the lamp.
+            sb.Line(new Vector3(-0.6f, Pit, DenFar - 0.02f), new Vector3(-0.6f, 1.9f, DenFar - 0.02f), 1);
+            sb.Line(new Vector3(0.6f, Pit, DenFar - 0.02f), new Vector3(0.6f, 1.9f, DenFar - 0.02f), 1);
+            sb.Line(new Vector3(-0.6f, 1.9f, DenFar - 0.02f), new Vector3(0.6f, 1.9f, DenFar - 0.02f), 1);
+            sb.Line(new Vector3(-1.9f, DenHigh, 2.6f), new Vector3(-1.9f, 2.8f, 2.6f), 2);
+            sb.Prism(new Vector3(-1.9f, 2.7f, 2.6f), 0.28f, 0.2f, 8, 2, 3, 0.4f);
+            return sb.Make("Den", parent);
+        }
+
+        GameObject Den() => DenLines(transform);
+
+        /// <summary>A ship's hall: a square room with a stage's worth of height, bunting strung across it, and a board for the scores.</summary>
+        GameObject Hall()
+        {
+            var sb = new ShapeBuilder();
+            Walls(sb, HallW, HallFar, HallHigh, 2.1f);
+            for (int k = 0; k < 3; k++)
+            {
+                // Bunting, sagging between the walls.
+                float z = 5f + k * 2f, high = 5.7f - k * 0.2f;
+                Vector3 last = new Vector3(-HallW, high, z);
+                const int flags = 22;
+                for (int i = 1; i <= flags; i++)
+                {
+                    float u = i / (float)flags;
+                    var p = new Vector3(Mathf.Lerp(-HallW, HallW, u), high - Mathf.Sin(u * Mathf.PI) * 0.7f, z);
+                    sb.Line(last, p, 1);
+                    Vector3 mid = (last + p) * 0.5f + Vector3.down * 0.38f;
+                    sb.Line(last, mid, 1);
+                    sb.Line(mid, p, 1);
+                    last = p;
+                }
+            }
+            // The board, over the heads at the back.
+            Vector3 c = new Vector3(0f, 4.1f, HallFar - 0.05f);
+            sb.Line(c + new Vector3(-1.7f, -0.7f), c + new Vector3(1.7f, -0.7f), 1);
+            sb.Line(c + new Vector3(-1.7f, 0.7f), c + new Vector3(1.7f, 0.7f), 1);
+            sb.Line(c + new Vector3(-1.7f, -0.7f), c + new Vector3(-1.7f, 0.7f), 1);
+            sb.Line(c + new Vector3(1.7f, -0.7f), c + new Vector3(1.7f, 0.7f), 1);
+            sb.Line(c + new Vector3(0f, -0.7f), c + new Vector3(0f, 0.7f), 1);
+            return sb.Make("Hall", transform);
+        }
+
+        /// <summary>Three walls and a ceiling of plates.</summary>
+        static void Walls(ShapeBuilder sb, float w, float far, float high, float plate)
+        {
+            for (float x = -w; x <= w + 0.01f; x += w * 2f / Mathf.Round(w * 2f / plate)) sb.Line(new Vector3(x, Pit, far), new Vector3(x, high, far), 1);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                for (float z = far; z >= -2f; z -= plate) sb.Line(new Vector3(s * w, Pit, z), new Vector3(s * w, high, z), 1);
+                foreach (float y in new[] { Pit, Mathf.Lerp(Pit, high, 0.55f), high }) sb.Line(new Vector3(s * w, y, -2f), new Vector3(s * w, y, far), 1);
+            }
+            foreach (float y in new[] { Pit, Mathf.Lerp(Pit, high, 0.55f), high }) sb.Line(new Vector3(-w, y, far), new Vector3(w, y, far), 1);
+        }
 
         void Awake()
         {
@@ -78,9 +168,12 @@ namespace ScrapJockey
                 }
             }
             truss.Line(new Vector3(-2.6f, ty + 0.3f, 2.4f), new Vector3(2.6f, ty + 0.3f, 2.4f), 1);
-            truss.Make("Truss", transform);
+            lamps = truss.Make("Truss", transform);
 
-            Tank();
+            rooms[0] = Tank();
+            rooms[1] = Hall();
+            rooms[2] = Den();
+            Dress(Venue.Well);
             Fill(0.4f, 1);
         }
 
@@ -102,7 +195,7 @@ namespace ScrapJockey
         /// A drained water tank: benches in rings up the inside, the riveted wall with its old water lines, the inlet nobody has shut
         /// properly, a ladder, the emergency lamps round the rim. It's all in the darkest red, so the ring stands in front of it.
         /// </summary>
-        void Tank()
+        GameObject Tank()
         {
             var sb = new ShapeBuilder();
             Hoop(sb, FirstRow - 0.7f, Pit, 1);
@@ -139,12 +232,14 @@ namespace ScrapJockey
             for (float y = RowHeight(Tiers - 1) + 0.2f; y < Rim; y += 0.35f) sb.Line(Round(-0.47f, Wall - 0.15f, y), Round(-0.43f, Wall - 0.15f, y), 1);
             // The lamps: the only thing up there that's any brighter.
             for (int i = 0; i < Sides; i++) sb.Prism(Round((i + 0.5f) * Mathf.PI * 2f / Sides, Wall - 0.3f, Rim + 0.2f), 0.13f, 0.24f, 6, 1, 2, 0.7f);
-            sb.Make("Tank", transform);
+            return sb.Make("Tank", transform);
         }
 
         GameObject crowd;
         float house = -1f;
         int seated;
+        Venue within;
+        int thinned = -1;
 
         /// <summary>
         /// Lets the house in: how full the benches are, 0 to 1. The front rows go first, and people sit in knots, not evenly.
@@ -153,14 +248,17 @@ namespace ScrapJockey
         public void Fill(float full, int seed)
         {
             full = Mathf.Clamp01(full);
-            if (Mathf.Approximately(full, house) && seed == seated) return;
+            if (Mathf.Approximately(full, house) && seed == seated && within == venue && thinned == Settings.Crowd.At) return;
+            within = venue;
+            thinned = Settings.Crowd.At;
+            float drawn = thinned == 2 ? 1f : thinned == 1 ? 0.55f : 0.25f;       // the crowd setting (RSB-T167)
             house = full;
             seated = seed;
             var rng = new System.Random(900 + seed);
             var row = new Row();
             // A few always stand in the pit, right up against the ring: for the smallest matters they're all there is (RSB-T153).
             float s = Mathf.Clamp01((full - Least) / (1f - Least));
-            int pit = full <= 0f ? 0 : Mathf.RoundToInt(Mathf.Lerp(5f, 26f, s));
+            int pit = full <= 0f ? 0 : Mathf.Max(5, Mathf.RoundToInt((venue == Venue.Den ? Mathf.Lerp(12f, 30f, s * 4f) : Mathf.Lerp(5f, 26f, s)) * Mathf.Lerp(1f, drawn, 0.6f)));
             for (int i = 0; i < pit; i++)
             {
                 // Dealt round the three sides that can be seen, with some room between them.
@@ -171,10 +269,10 @@ namespace ScrapJockey
                              new Vector3((side == 0 ? -1f : 1f) * (HalfW + off), 0f, side == 0 ? Mathf.Lerp(-0.5f, Far, along) : Mathf.Lerp(Far, -0.5f, along));
                 Person(row, rng, Mathf.Atan2(at.x, at.z), at.magnitude, Pit, 1.75f * (0.92f + 0.16f * (float)rng.NextDouble()), 2, 1.15f);
             }
-            float stands = s <= 0f ? 0f : Mathf.Lerp(0.22f, 1f, s);
-            for (int t = 0; t < Tiers; t++)
+            float stands = s <= 0f || venue == Venue.Den ? 0f : Mathf.Lerp(0.22f, 1f, s);        // a den is standing room
+            for (int t = 0; t < (venue == Venue.Hall ? 4 : Tiers); t++)
             {
-                float r = RowRadius(t), y = RowHeight(t), odds = Mathf.Clamp01(stands * 1.5f - t / (float)Tiers * 0.6f * (1f - stands * 0.75f));
+                float r = RowRadius(t), y = venue == Venue.Hall ? Pit + 0.35f + t * 0.16f : RowHeight(t), odds = Mathf.Clamp01(stands * 1.5f - t / (float)Tiers * 0.6f * (1f - stands * 0.75f));
                 int seats = Mathf.FloorToInt(Mathf.PI * 2f * r / 0.74f);
                 float knot = (float)rng.NextDouble() * 6f;
                 for (int i = 0; i < seats; i++)
@@ -185,6 +283,7 @@ namespace ScrapJockey
                     float aisle = Mathf.Abs(Mathf.Repeat(a / (Mathf.PI * 0.5f), 1f) - 0.5f);    // 0 on a gangway
                     if (aisle < 0.045f || roll > odds * Mathf.Lerp(near, 1f, stands)) continue;
                     // The further up, the further from the lamps over the ring.
+                    if (drawn < 1f && rng.NextDouble() > drawn) continue;
                     float tall = 0.9f + 0.2f * (float)size, light = 1f - t * 0.09f;
                     Person(row, rng, a, r, y - 0.3f, 1.2f * tall, 0, light);
                 }
