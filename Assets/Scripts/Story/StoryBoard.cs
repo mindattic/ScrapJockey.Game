@@ -14,12 +14,12 @@ namespace ScrapJockey
         {
             Still(Page.Board);
             ships = false;
-            int place = Flotilla.PlaceOf(state.at);
+            int place = Flotilla.PlaceOf(state);
             boardAt = place > 0 ? place - 1 : 99;
             Reach();
         }
 
-        int BoardCount => ships ? Flotilla.Data.ships.Length : Flotilla.Board(state.at).Count;
+        int BoardCount => ships ? Flotilla.Data.ships.Length : Flotilla.Board(state).Count;
 
         void Reach()
         {
@@ -68,7 +68,7 @@ namespace ScrapJockey
 
         void DrawHundred(float x, float w, float px, float pw)
         {
-            List<FlotillaData.Jockey> all = Flotilla.Board(state.at);
+            List<FlotillaData.Jockey> all = Flotilla.Board(state);
             const float H = 27f;
             for (int i = boardTop; i < Mathf.Min(all.Count, boardTop + BoardRows); i++)
             {
@@ -89,7 +89,7 @@ namespace ScrapJockey
             Ui.Text(new Rect(px, at + 50f, pw, 26f), JockeyName(p) + (p.age > 0 && !Hidden(p) ? ", " + p.age : ""), 19, Pal.Bright, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(px, at + 78f, pw, 22f), Flotilla.ArcName(p.arc) + "     " + p.keeps + "     GEN " + (p.name == "" ? 3 : p.gen), 15, Pal.Mid, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(px, at + 102f, pw, 22f), "WON " + p.won + "     LOST " + (p.name == "" ? state.appeals : p.lost), 15, Pal.Mid, TextAnchor.MiddleLeft);
-            Lines(px, at + 138f, pw, Hidden(p) ? "Drives for the Watch. Nobody at the Well has seen the face." : p.line);
+            Lines(px, at + 138f, pw, Hidden(p) ? "Drives for the Watch. Nobody at the Well has seen the face." : p.scrapper == "RIVET" && Told("p6-berth") ? "Dov Kessany died in the Cold Store in year 120, aged nineteen. He was pleased to meet everybody." : p.line);
         }
 
         // Who drives VESPER is for the ninth fight to say.

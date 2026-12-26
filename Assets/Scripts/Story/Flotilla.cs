@@ -51,22 +51,21 @@ namespace ScrapJockey
         /// The hundred with Nine among them: Nine has the place of the best fighter beaten so far, and everyone from there down moves one along.
         /// Before the first win Nine isn't on it. Nine is the entry with no name.
         /// </summary>
-        public static List<FlotillaData.Jockey> Board(int settled)
+        public static List<FlotillaData.Jockey> Board(StoryState s)
         {
             var list = new List<FlotillaData.Jockey>(Data.jockeys);
-            int place = PlaceOf(settled);
-            if (place > 0) list.Insert(Mathf.Min(place - 1, list.Count), new FlotillaData.Jockey { arc = 9, scrapper = Garage.Name, name = "", won = settled, keeps = "FOR HIRE", line = "You. Bettany Roake says to stand right, and that the rest is arithmetic." });
+            int place = PlaceOf(s);
+            if (place > 0) list.Insert(Mathf.Min(place - 1, list.Count), new FlotillaData.Jockey { arc = 9, scrapper = Garage.Name, name = "", won = s.beat.Count, keeps = "FOR HIRE", line = "You. Bettany Roake says to stand right, and that the rest is arithmetic." });
             if (list.Count > 100) list.RemoveRange(100, list.Count - 100);
             return list;
         }
 
         /// <summary>Nine's place on the board; 0 for not on it yet.</summary>
-        public static int PlaceOf(int settled)
+        public static int PlaceOf(StoryState s)
         {
             int best = 0;
-            for (int i = 0; i < settled && i < StoryScript.Season.Length; i++)
-                foreach (FlotillaData.Jockey j in Data.jockeys)
-                    if (j.scrapper == StoryScript.Season[i].Fighter && (best == 0 || j.rank < best)) best = j.rank;
+            foreach (FlotillaData.Jockey j in Data.jockeys)
+                if (s.beat.Contains(j.scrapper) && (best == 0 || j.rank < best)) best = j.rank;
             return best;
         }
     }
