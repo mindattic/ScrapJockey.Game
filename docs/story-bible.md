@@ -1,6 +1,6 @@
 # Scrap Jockey: the story bible
 
-The one source for names, facts and events (RSB-T47, rewritten in RSB-T83). The game's story follows it. Everybody aboard, ship by ship and family by
+The one source for names, facts and events (RSB-T47, rewritten in RSB-T83, and given its plot in RSB-T163). The game's story follows it. Everybody aboard, ship by ship and family by
 family, is in the Prose universe `scrapjockey`, written by `tools/flotilla/generate.py`; the ships, bridge crews, the hundred, the gangs and the riots are in
 [flotilla.md](flotilla.md). The older universe `scrapfighter` was written to an earlier version of the story and is out of date.
 
@@ -24,7 +24,7 @@ long as the people do, in the same few corridors. That is why there was a War, w
 | **Gen 3** | Coming of age, up to their forties: Nine, Ossian, Dov, Sharie, Wren | Most never met anyone who had stood on it |
 | **Gen 4** | Babies and schoolchildren | Have it from a book, and ask |
 
-**Nine is Gen 3**, and an anti-hero: paid by whoever asks first, on the wrong ship, for a crossing somebody else chose.
+**Nine is Gen 3**: Albin Takahashi, 34, button cutter, struck off for a bout Nine never threw, on the wrong ship, for a crossing somebody else chose.
 
 **The War** ended 41 years ago. It started over a water tap and became a civil war between the ships: nineteen months, 2,112 dead. The
 corridors still have the **war doors**, solid plate welded in so the ships could shut each other out. Nobody has closed one since, and nobody has
@@ -63,20 +63,81 @@ Tau Ceti is 11.9 light years from the Sun.
 - At Turnover the engines go out for the first time in 120 years. It's the first silence anyone aboard has heard.
 
 The story is the **last seventy days before Turnover**. Twelve ships have to turn as one, close together, so the Council wants every quarrel settled by
-then. There are ten on the Clerk's docket.
+then. There are ten on the Clerk's docket. Everybody else's, Nine has to go and find.
 
-Rules for writing it: no aliens, no magic, no killer AI, nothing faster than light. Scrappers do not think; the people driving them do. Nobody is a
-villain. Everyone in the ring has a reason you could agree with. Nobody dies in the ring, ever. A silly quarrel is played straight, by people to
+Rules for writing it: no aliens, no magic, no killer AI, nothing faster than light. Scrappers do not think; the people driving them do. Everyone in the ring has a reason you could agree with. One of them
+is a murderer all the same. Nobody had died in the ring in forty-one years, until Dov Kessany did; it's never made light of, and never shown. A silly quarrel is played straight, by people to
 whom it matters. No person is ever a prize: when somebody's hand is fought for, they get a say, and here a jockey.
 
 ## Your corner
 
-- **You**, the Scrap Jockey of Arc Nine, for hire. Never named or described; people call you "Nine". Your machine is **ARC-9**.
+- **You**, Albin Takahashi, the Scrap Jockey of Arc Nine, for hire. Everybody at work calls you "Nine". You never speak on the page: what you do is a press.
+  Your machine is **ARC-9**.
 - **Bettany Roake**, 71, your trainer. Drove the first Scrapper in the first duel. Dry, exact, unsentimental about everything except feet: "Stand
   right and the rest is arithmetic." Has not entered the Well by the front door in years.
 - **Ossian Pell**, 34, minds the workshop. Talks to parts. Keeps a list of where every piece of ARC-9 came from.
 - **Wren Adeyemi-Strand**, 12, carries your water bucket. Asks the questions adults have stopped asking.
 - **The Clerk, Ines Quillon**, 58, reads every matter and rings the bell. Scrupulously fair. Has read 1,906 matters aloud.
+
+## The plot
+
+You start as a **Scrapper Rat**, a jockey who isn't on the board, and end as champion of the twelve ships. A hundred bouts, against every one of the hundred
+once: the ten on the docket, 77 you find for yourself in the manifests, 12 the plot brings, and the last door. What drives it is what was done to you, and why.
+
+**Who's in it.** All of them are on the roll, with the families it gives them.
+
+- **Matteo Silvestri**, 61, tile layer of Arc Ten, IRONMONGER, number 2. The antagonist. He runs the Slate and the dens. Soft-spoken, generous, always pays, never asks for
+  it back. He was twenty in the War, one of forty in a corridor with one book and a dry tap; twenty-six walked out when the first duel gave Arc Ten the water. He spent
+  twenty years buying the lease of that pump off widows. If the duel was given, so was the pump. The book he has read eleven times is his accounts.
+- **Ambrose Medina**, your father, who drove for Arc Ten in the first duel. He knew Bettany gave it to him. In year 100 he went to tell the Watch, to be kind to her. The night
+  watchman took his statement and walked him home by way of Lock Six. The watchman was Silvestri.
+- **Thea Silvestri**, 35, the post, your wife. Silvestri's cousin's granddaughter; she calls him Uncle. She believed him about you. You have two children, **Fen**, 3, and **Marlowe**,
+  born after you were sent away.
+- **Seamus Bartosz**, 40, carpenter, KETTLEDRUM, number 7. Your friend for twenty years. He mends clocks for people who haven't asked. A year ago he put a spring in your cradle, won, and
+  swore you were paid to lose. He has three children and Silvestri has his berth.
+- **Abena Grundy**, 52, CANTILEVER, number 4, who taught you to box. She saw Seamus at the cradle and was paid not to have.
+- **Dov Kessany**, 19.
+
+| After | What happens |
+|---|---|
+| RIVET | Wren brings the ships' manifests, and you learn to find work in other people's quarrels. Silvestri takes the next seat on the shuttle and invites you to the Cold Store. Seamus mends your clock. |
+| AUROCH | Thea, on the mail shuttle: you never wrote. You write every Sunday. Abena, with a new pupil. |
+| FURNACE | Silvestri offers you your transfer home for putting your hands down. You leave the money on the table. Wren finds your father's name in the roll, and Bettany drops a cup. |
+| KESTREL | The Small Hours Cup, four rounds, in front of the stewards. Thea brings Fen. |
+| STILETTO | Fifty-two letters in a locker on Arc Ten. A warning from Silvestri, delivered by TENTERHOOK. |
+| CADENCE | Dov asks to be taught. Thea has a berth on the mail for one night, and Dov takes your bout so you can hold your child. The spring was in the cradle. He dies in it. You finish his bout for him in the Well. |
+| CYCLONE | You call Seamus out in his own den. He tells it, with the Watch listening. Thea had told her uncle it wouldn't be you in there; he had time to stop it. She goes. |
+| BULWARK | The Council asks what the difference is between you and Silvestri, and it depends how you got your work. Abena asks to be beaten, and writes down what she saw. Your name is cleared. She gives you your father's wraps. |
+| VESPER | The twelfth page. HESTIA KOROMA fights to keep it buried, till she learns it was murder. Thea comes back with his accounts: "Lock Six. One man. No charge." |
+| SOVEREIGN | On Turnover eve Silvestri shuts the last war door with two ships' water behind it, and asks for a duel. It's the first matter, come back. |
+
+**The last choice.** IRONMONGER is down, the bell has gone, and the cradle has jammed. *Put your hands down*, as Bettany did, and he goes to the brig on foot. *Hit him again*, and
+he's dead, the Clerk can't say that it is settled, and nobody cheers. Thea is there either way. The game doesn't score it.
+
+**What it's about.** Silvestri sells people their own quarrels. So do you. A quarrel you settle honestly ends with two people having supper; one you lied into the ring
+doesn't. Two endings of the same trade, and knowing when to put your hands down.
+
+## Looking for work
+
+The manifests list all 11,300 people, and 756 have a quarrel nobody has settled. Read what the neighbours say, then go and talk to them. There are four kinds of cross: *sore* (hear all of it),
+*proud* (say they'd win), *careful* (read them the rules), *tired* (ask what it's cost them). Two wrong tries and the door shuts. Telling them what the other one said always works, was never said, and
+leaves **bad blood**: harder opponents, worse endings to quarrels, and the Council's letters. Both sides have to agree. Then it's fought on the other side's ship:
+
+- **By the Accord**, in the ship's hall: the Clerk reads it and it's written down.
+- **In a scrappers' den**: behind the Cold Store, under the Queue, the Slag Pit. No Clerk, no doctor, nobody to stop it, a harder bout, and more than half as much again.
+
+The other side hires the best of the hundred it can get, from the lowest eight you haven't met, so the climb goes up the board. Win or lose, a found quarrel is settled. A job the plot brings has to be won.
+
+| Wins | You are |
+|---|---|
+| 0 | Scrapper Rat |
+| 4 | Den Fighter |
+| 12 | Jobbing Jockey |
+| 24 | Journeyman |
+| 40 | Name on the Board |
+| 58 | Contender |
+| 78 | Title Contender |
+| SOVEREIGN | Champion of the Twelve Ships |
 
 ## The docket
 
@@ -109,7 +170,7 @@ peace rest on it. Sunniva, who joined the Watch to find out why her mother stopp
 - *Opened:* the crowd learns the Accord began with someone choosing to lose. Some walk out. More stay.
 - *Kept:* Sunniva hands you the file. Only your corner knows, and Bettany comes in by the front door.
 
-**The end (fight 10).** Abara isn't hiding anything. There isn't the fuel to stop twelve ships, and there is to stop eleven. Arc Nine is the oldest;
+**The last matter (fight 10).** Abara isn't hiding anything. There isn't the fuel to stop twelve ships, and there is to stop eleven. Arc Nine is the oldest;
 its people would all get beds elsewhere. Arc Nine weighs forty thousand tonnes, and that has to go. Wren asks whether it has to be all in one
 place. A twelfth each is three and a third thousand tonnes a ship, and that is the war doors. **No ship is left behind; the doors are.** Every ship has to
 trust the other eleven, and the people you've beaten have had some practice.

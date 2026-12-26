@@ -27,6 +27,11 @@ PEOPLE = {
     "Sunniva": "a guarded woman of 40, watch officer, dark hair cut short, plain dark uniform with a high collar, strong nose, tired steady eyes",
     "Abara": "a decent cornered Nigerian man of 44, captain, close-cropped hair greying at the temples, dark naval greatcoat, heavy with responsibility",
     "Sharie": "an elegant resolute woman of 29, weaver, long braids wrapped in a patterned woven shawl, woven wedding sash over a plain dress",
+    # The plot (RSB-T163): the one behind it, the wife who carries the post, the old teacher and the old friend.
+    "Silvestri": "a soft-spoken well-groomed man of 61, tile layer turned racketeer, combed silver hair, heavy eyelids, neat knitted waistcoat under a good dark coat, a small worn book in his breast pocket, patient unfriendly smile",
+    "Thea": "a wry striking adult woman of 34, postal runner, dark hair cropped at one side, broken-in leather driving harness over a collared work shirt, half a smile, watchful",
+    "Abena": "a tall proud Ghanaian woman of 52, veteran boxing teacher and hull rigger, close-cropped grey hair, tool harness over a thick jersey, folded arms, disappointed eyes",
+    "Seamus": "a stooped likeable man of 40, ship's carpenter, sandy thinning hair, pencil stub and clock spring in his shirt pocket, wool jacket, guilty sideways look",
 }
 PLACES = {
     "Well": "wide shot of a boxing ring at the bottom of a huge drained cylindrical water tank, tiers of benches rising round it full of shadowed people in silhouette, a ring of red emergency lamps high above, one hulking scrap-metal boxing robot in the far corner",
@@ -35,6 +40,10 @@ PLACES = {
     "Shop": "cluttered robot repair workshop in a ship's hold, a battered boxing robot built from kitchen machines sitting on a bench, hanging tools, shelves of labelled parts, one lamp",
     "Gallery": "a council chamber in an old spaceship, two curved tiers of high desks with shadowed councillors in silhouette, tall narrow window of stars behind them",
     "Window": "a huge round porthole in a ship's corridor looking out on stars, eleven other long spaceships in the distance, one bright star in the middle, an empty steel bench beneath it",
+    "Shuttle": "inside a cramped old passenger shuttle, two rows of worn seats with people in silhouette holding bundles, hanging straps, a small round window with other long spaceships and stars",
+    "Den": "a secret backroom fighting den in a ship's cold store, low pipes overhead, one hanging lamp over a makeshift boxing ring of rope and crates, a tight shadowed crowd holding betting slips, one hulking scrap-metal boxing robot",
+    "Hall": "a small shipboard assembly hall set up for a boxing tournament, a roped ring under a row of lamps, folding chairs, bunting overhead, a chalk board on the wall, people in silhouette",
+    "Wake": "an empty wooden chair beside a scrap-metal boxing robot sitting slumped with its head down, a leather apron folded on the seat, one small lamp, dark workshop",
     "Burn": "close-up of a thin paper file burning in the open top of a big old iron ship's lamp, pages curling, an old hand letting go of it, empty dark arena benches behind",
     "Hatch": "inside a small landing craft, folded seats and hanging straps, a wide ramp opening onto blinding daylight and an unknown horizon",
 }

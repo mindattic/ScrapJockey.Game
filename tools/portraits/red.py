@@ -10,6 +10,7 @@ here = os.path.dirname(os.path.abspath(__file__)); src = sys.argv[1]
 out = os.path.join(here, "..", "..", "Assets", "Resources", "People"); os.makedirs(out, exist_ok=True)
 W, H = 1280, 512
 for key, pick in json.load(open(os.path.join(here, "picks.json"))).items():
+    if not os.path.exists(os.path.join(src, f"{key}{pick['n']}.png")): continue       # made in another batch
     im = Image.open(os.path.join(src, f"{key}{pick['n']}.png")).convert("RGB")
     a = np.asarray(im).astype(np.float32) / 255
     rows = np.nonzero(a.max(axis=2).mean(axis=1) > 0.02)[0]; top, bot = rows[0], rows[-1] + 1

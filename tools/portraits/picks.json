@@ -23,5 +23,13 @@
  "PlaceGallery": {"n": 4},
  "PlaceWindow": {"n": 4},
  "PlaceHatch": {"n": 1},
- "PlaceBurn": {"n": 1}
+ "PlaceBurn": {"n": 1},
+ "Silvestri": {"n": 3},
+ "Thea": {"n": 1},
+ "Abena": {"n": 1},
+ "Seamus": {"n": 3},
+ "PlaceShuttle": {"n": 3},
+ "PlaceDen": {"n": 3},
+ "PlaceHall": {"n": 3},
+ "PlaceWake": {"n": 2}
 }
