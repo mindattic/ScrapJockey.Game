@@ -1,7 +1,0 @@
-bin/
-obj/
-
-# The repo ignores the .csproj files Unity writes; the server's own are source.
-!*.csproj
-# The repo ignores the project files Unity makes; these are written by hand.
-!*.csproj

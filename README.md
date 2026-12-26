@@ -501,7 +501,7 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 | `Assets/Scripts/Rules` | What the game and the online server share, with no Unity in it (its own assembly): parts and what they're worth, robot files, punches, openings, combinations, feet, charge, and a whole bout between two pilots |
 | `Assets/Scripts/Net` | The game's line to that server, and where the server is |
 | `Assets/Scripts/Online` | ONLINE VS: OnlineMode (the lobby, the room and what comes next), OnlinePages and OnlineTyping (how they look, names and passwords), RobotPair (both robots on their stands), OnlineBout (a refereed bout on this screen; the rigs' side of it is Fight/PlayerRigNet and Fight/OpponentNet) |
-| `Server` | The room server and its test bots |
+| `../ScrapJockey.Host` | The room server and its test bots, in a repo of its own |
 | `Assets/Scripts/World` | Arena (the ring, the tank round it and however many have come), Effects (sparks, scrap that comes off and stays on the canvas, steam) |
 | `Assets/Scripts/UI` | The HUD and menus, the workshop screen, the low-resolution pixel view |
 | `Assets/Scripts/Flow` | Game (title, ladder, bouts, saves, the `-shots` self-test and the `-gallery` pictures), Slate (the side bets), Campaign (the bot plays the story), RobotFiles (the game's hold on the robots folder) |
