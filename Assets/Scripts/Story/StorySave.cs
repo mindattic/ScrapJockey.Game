@@ -23,6 +23,8 @@ namespace ScrapJockey
         // ---- working for a living (RSB-T165)
         /// <summary>Jobs done since the last matter was settled, and how many lies it has taken to get work.</summary>
         public int found, blood;
+        /// <summary>Small fights fought for the money (RSB-T174).</summary>
+        public int small;
         /// <summary>What was done with Silvestri: "", StoryScript.Down or StoryScript.Hit.</summary>
         public string end = "";
         /// <summary>The Scrappers Nine has fought, the ones beaten, and which turns of the plot have come round.</summary>
@@ -83,12 +85,13 @@ namespace ScrapJockey
             }
             if (s.end != StoryScript.Down && s.end != StoryScript.Hit) s.end = "";
             JobState j = s.job;
-            int people = j.on && j.set == "" ? Manifest.All.Length : 0;
-            if (j.on && (Jobs.Jockey(j.scrapper) == null || j.set == "" && (j.client < 0 || j.other < 0 || j.client >= people || j.other >= people))) j.on = false;
+            int people = j.on && !j.small && j.set == "" ? Manifest.All.Length : 0;
+            if (j.on && !j.small && (Jobs.Jockey(j.scrapper) == null || j.set == "" && (j.client < 0 || j.other < 0 || j.client >= people || j.other >= people))) j.on = false;
             if ((s.Step == Step.Job || s.Step == Step.JobWon || s.Step == Step.JobLost) != j.on) { j.on = false; if (s.Step >= Step.Job) s.Step = Step.Season; }
             if (s.pending != "" && !Array.Exists(StoryScript.Plot, t => t.Job != null && t.Job.Id == s.pending)) s.pending = "";
             // The last door is after the docket (RSB-T163).
             bool over = s.beat.Contains("IRONMONGER");
+            if (j.on && j.small) return s;          // it goes back to wherever it was
             if (s.at >= all && over && s.Step != Step.Ending && s.Step != Step.Done && s.Step != Step.JobWon) s.Step = Step.Ending;
             if (s.at >= all && !over && s.Step != Step.Job && s.Step != Step.JobLost) s.Step = Step.Season;
             if (s.at < all && (s.Step == Step.Ending || s.Step == Step.Done)) s.Step = Step.Season;

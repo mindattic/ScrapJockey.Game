@@ -321,7 +321,10 @@ says Albin Takahashi, and that you were struck off a year ago for throwing a bou
 - **LOOK FOR WORK** opens the ships' manifests: all 11,300 people, their lives, and who they've stopped speaking to. Pick a quarrel, read what the neighbours say, and
   talk both sides into settling it. Say the wrong thing twice and the door shuts. A lie works every time, and leaves bad blood that comes back to you.
 - **Where it's settled is up to you:** by the Accord in the ship's hall, with the Clerk reading, or in a scrappers' den, where it pays more, they come in harder and nobody stops it.
-- **Your own past comes round between jobs:** the friend who sold you, the teacher who saw it and said nothing, the wife who thinks you never wrote, how your father died, and
+- **Eight milestone fights carry gear of their own**, and beat a Scrapper that hasn't any. The docket says which is next, how far off it is and what mark to bring. Buy **better gear** in the
+  workshop (fists, plating, cells and motors, five marks each), and pay for it with **SMALL FIGHTS** against the dens' house machines: three every night, as often as you like. They don't
+  count towards the hundred, and even a loss pays for the damage.
+- **Your own past comes round between jobs:** the friend who sold you, the teacher who saw it and said nothing, the old flame from school who thinks you never wrote, how your father died, and
   the soft-spoken tile layer behind it. There are jobs of the plot's own among them, and a knock-out cup.
 - **Ten matters on the docket**, against the ten fighters of the circuit. You fight for the right to eat in Concourse 7B, two degrees on a thermostat, Sharie B.
   Antoine-Desseray's hand in marriage. The Clerk reads both claims before the bell, and says how it was settled after.
@@ -485,10 +488,11 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
   random ones to look at if you have none. Nothing done in that session is saved.
 - `ScrapJockey.Game.exe -story <n>` starts the story at settlement n (0 the practice and the opening, 11 the ending). `-scene <name>` plays one scene, such as
   `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the docket,
-  `-scene manifest`, `talk`, `other` and `where` are the steps of finding work, and
+  `-scene manifest`, `talk`, `other` and `where` are the steps of finding work, `small` and `milestone` are the small fights and a milestone coming due, and
   `-scene corner` the corner between rounds; add `-story <n>` to say how far in. `-story-auto` turns the pages itself and lets the bot box,
   `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that, leaves the file shut and hits Silvestri again.
-  `-fight FLYWHEEL -hard 5` is a bout with any of the hundred, as hard as that, 1 to 10. None of these save anything.
+  `-fight FLYWHEEL -hard 5` is a bout with any of the hundred, as hard as that, 1 to 10. With `-trial`, `-geared 3` gives your
+  Scrapper mark 3 of everything and `-carries 3` gives it to the other one. None of these save anything.
 - `ScrapJockey.Game.exe -campaign <dir>` has the bot play the whole story from an empty garage to the credits, repairing, tuning and betting as it goes, with a
   picture in `<dir>` every few seconds (`-every 6`). The log says how each bout went. `-campaign -quick` skips the scenes and boxes as fast as it can. `-skill 0.85`
   sets the bot. Nothing is saved.

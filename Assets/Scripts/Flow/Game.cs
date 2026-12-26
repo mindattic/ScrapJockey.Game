@@ -334,7 +334,7 @@ namespace ScrapJockey
         float House => Defending ? Mathf.Min(1f, 0.75f + 0.04f * Defences.Run) : StoryBout ? StoryMode.I.House : Mathf.Lerp(0.2f, 1f, Current / (Roster.All.Length - 1f));
 
         /// <summary>What the slate says is being boxed.</summary>
-        public string SlateFor => (Defending ? Defences.Challenger : Hired ?? Roster.All[Current]).Name + (StoryBout ? "     BOUT " + StoryMode.I.BoutNumber + " OF " + Jobs.Bouts : "");
+        public string SlateFor => (Defending ? Defences.Challenger : Hired ?? Roster.All[Current]).Name + (StoryBout ? StoryMode.I.OnSmall ? "     SMALL FIGHT" : "     BOUT " + StoryMode.I.BoutNumber + " OF " + Jobs.Bouts : "");
 
         /// <summary>One of the hundred, on a job in the story (RSB-T164), or null.</summary>
         RobotDef Hired => StoryBout ? StoryMode.I.Def : null;
@@ -371,7 +371,7 @@ namespace ScrapJockey
             Trials.SetBot(PlayerRig.I.Bot);
             if (Campaign.On) Campaign.SetBot(PlayerRig.I.Bot);
             if (SelfTest || tour) PlayerRig.I.Equip(null);
-            else if (Trials.On) PlayerRig.I.Equip(Garage.Robot);        // measured on the parts alone
+            else if (Trials.On) PlayerRig.I.Equip(Garage.Robot, Trials.Stats);        // measured on the parts, and whatever -geared says
             else PlayerRig.I.Equip(Garage.Robot, Garage.Stats);
             paid = settledUp = false;
             PrizeTitle = PrizeLine = FeeLine = "";
@@ -380,6 +380,7 @@ namespace ScrapJockey
             Arena.I.Fill(House, (StoryBout ? StoryMode.I.BoutNumber : Current) + Defences.Run * 11);
             SetMode(Mode.Bout);
             RobotDef def = Defending ? Defences.Challenger : exhibition ?? Hired ?? Roster.All[Current];
+            def = StoryBout ? def.Carrying(StoryMode.I.Carries, StoryMode.I.Heft) : Trials.On && Trials.Carries > 0f ? def.Carrying(Trials.Carries, Jobs.HeftOf(def.Name)) : def;
             Match.I.Begin(def, false, OnBoutDone);
             Ringside.I.Open(def.Name);
             AudioHub.I.House = Mathf.Lerp(0.35f, 1f, House);

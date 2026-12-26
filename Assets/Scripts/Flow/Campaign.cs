@@ -74,24 +74,42 @@ namespace ScrapJockey
 
         public static void SetBot(Bot b) { b.Skill = skill; b.Greed = 0.35f; }
 
-        /// <summary>Before a bout: what a careful jockey does with the scrap and the slate.</summary>
+        /// <summary>Before a bout: the workshop, and then the slate.</summary>
         public static void Prepare()
+        {
+            Shop();
+            Slate.I.Take(0, true);
+            Slate.I.Take(1, true);
+        }
+
+        /// <summary>What a careful jockey does with the scrap: repairs, then whatever is furthest behind of the gear and the tuning.</summary>
+        public static void Shop()
         {
             int had = Garage.Scrap, mended = Garage.Repair(null);
             string tuned = "";
             // Whatever is lowest first, and power before the rest.
             for (; ; )
             {
-                int pick = -1;
+                int pick = -1, kind = -1;
+                for (int k = 0; k < Gear.Count; k++)
+                    if (Garage.GearCost(k) > 0 && Garage.GearCost(k) <= Garage.Scrap && (kind < 0 || Garage.MarkOf(k) < Garage.MarkOf(kind))) kind = k;
                 foreach (int s in new[] { Tuning.Power, Tuning.Toughness, Tuning.Stamina, Tuning.Speed, Tuning.Agility, Tuning.Recovery })
                     if (Garage.TuneCost(s) > 0 && Garage.TuneCost(s) <= Garage.Scrap && (pick < 0 || Garage.LevelOf(s) < Garage.LevelOf(pick))) pick = s;
-                if (pick < 0) break;
+                if (kind >= 0 && (pick < 0 || Garage.MarkOf(kind) <= Garage.LevelOf(pick)))
+                {
+                    Garage.Buy(kind);
+                    tuned += " " + Gear.NameOf(kind) + " MARK " + Garage.MarkOf(kind);
+                    continue;
+                }
+                // Saving up: gear that's behind comes before more tuning.
+                bool behind = false;
+                for (int k = 0; k < Gear.Count; k++) behind |= pick >= 0 && Garage.GearCost(k) > 0 && Garage.MarkOf(k) < Garage.LevelOf(pick);
+                if (pick < 0 || behind) break;
                 Garage.Tune(pick);
                 tuned += " " + Tuning.NameOf(pick) + " " + Garage.LevelOf(pick);
             }
-            Slate.I.Take(0, true);
-            Slate.I.Take(1, true);
-            Debug.Log("[ScrapJockey] campaign workshop: had " + had + " scrap, repairs " + mended + ", tuned" + (tuned == "" ? " nothing" : tuned) + ", left " + Garage.Scrap);
+            if (had == Garage.Scrap) return;
+            Debug.Log("[ScrapJockey] campaign workshop: had " + had + " scrap, repairs " + mended + ", tuned" + (tuned == "" ? " nothing" : tuned) + ", left " + Garage.Scrap + ", mark " + Garage.Mark.ToString("0.0", CultureInfo.InvariantCulture));
         }
 
         public static void Settled(int purse, int bets, int dents)
@@ -103,7 +121,7 @@ namespace ScrapJockey
             earned += purse;
             betted += bets;
             boxed += m.FightSeconds;
-            Debug.Log("[ScrapJockey] campaign bout " + StoryMode.I.BoutNumber + " " + m.Def.Name + (m.Won ? " WON " : " LOST ") + m.ResultTitle + " round " + m.Round + ", " + N(m.FightSeconds) + "s, downs " +
+            Debug.Log("[ScrapJockey] campaign bout " + StoryMode.I.BoutNumber + " " + m.Def.Name + (StoryMode.I.OnSmall ? " (small)" : "") + (m.Won ? " WON " : " LOST ") + m.ResultTitle + " round " + m.Round + ", " + N(m.FightSeconds) + "s, downs " +
                       m.OppKnockdowns + "-" + m.PlayerKnockdowns + ", hp " + N(p.Hp) + ", landed " + p.Landed + "/" + p.Thrown + ", hit " + p.TakenHits + ", blocks " + p.Blocks + ", evades " + p.Evades + ", combo " + p.BestCombo +
                       ", purse " + purse + ", bets " + bets + ", dents " + dents + ", scrap " + Garage.Scrap);
         }

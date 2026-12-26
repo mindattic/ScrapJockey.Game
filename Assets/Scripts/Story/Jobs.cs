@@ -12,6 +12,10 @@ namespace ScrapJockey
     public sealed class JobState
     {
         public bool on, den, won;
+        /// <summary>A small fight in a den, off the hundred (RSB-T174): what it pays against an ordinary job, and the step to go back to.</summary>
+        public bool small;
+        public float pay;
+        public int back;
         /// <summary>The plot's name for it, or empty for one found in the manifests.</summary>
         public string set = "";
         public string scrapper = "", over = "";
@@ -64,6 +68,95 @@ namespace ScrapJockey
             for (int i = 0; i < s.at; i++) n += Need(i);
             return Mathf.Min(n, Bouts);
         }
+
+        // ---------------------------------------------------------------- milestones, and paying for them (RSB-T174)
+
+        /// <summary>
+        /// The fights that have to be prepared for, in the order they come: the mark of gear each one carries, and how much heavier it is than
+        /// that makes it. Measured with -trial, so that a bot two marks short mostly loses and one that's ready mostly wins.
+        /// </summary>
+        public static readonly (string scrapper, int mark, float heft)[] Milestones =
+        {
+            ("AUROCH", 1, 1.45f), ("FURNACE", 2, 1.4f), ("HALYARD", 3, 1.25f), ("CADENCE", 3, 1.35f), ("KETTLEDRUM", 4, 0.94f), ("BULWARK", 4, 1.12f), ("SOVEREIGN", 5, 1f), ("IRONMONGER", 5, 0.96f)
+        };
+        public static float HeftOf(string scrapper)
+        {
+            foreach (var m in Milestones) if (m.scrapper == scrapper) return m.heft;
+            return 1f;
+        }
+
+        public static int MilestoneOf(string scrapper)
+        {
+            foreach (var m in Milestones) if (m.scrapper == scrapper) return m.mark;
+            return 0;
+        }
+
+        /// <summary>The next milestone that hasn't been won, or null when they all have.</summary>
+        public static string NextMilestone(StoryState s)
+        {
+            foreach (var m in Milestones) if (!s.beat.Contains(m.scrapper)) return m.scrapper;
+            return null;
+        }
+
+        /// <summary>Which of the hundred bouts a milestone is.</summary>
+        public static int BoutOf(string scrapper)
+        {
+            int n = 0;
+            for (int i = 0; i <= StoryScript.Season.Length; i++)
+            {
+                foreach (Turn t in StoryScript.Plot) if (t.Gap == i && t.Job != null && t.Job.Scrapper == scrapper) return n + t.At + 1;
+                n += Need(i);
+                if (i < StoryScript.Season.Length && StoryScript.Season[i].Fighter == scrapper) return n + 1;
+                n++;
+            }
+            return Bouts;
+        }
+
+        /// <summary>The gear anybody else carries: half a mark behind the last milestone, so what was bought for that one still tells.</summary>
+        public static float Ordinary(StoryState s)
+        {
+            float m = 0f;
+            foreach (var x in Milestones) if (s.beat.Contains(x.scrapper)) m = Mathf.Max(m, x.mark - 0.5f);
+            return m;
+        }
+
+        // The house machine of each ship's den, by its arc: nobody has ever ranked it, and it fights all night.
+        static readonly (string name, string line)[] house =
+        {
+            ("PETITION", "Built by a committee. The arms disagree."), ("CRUMB", "Two flour sacks and a grudge."), ("SMALL BEER", "Leaks. Nobody asks what."), ("COMPOST", "It smells like it's winning."),
+            ("LEFT LUGGAGE", "Nobody has ever come back for it."), ("FOOTNOTE", "Quiet. Gets you at the bottom of the page."), ("CLINKER", "Straight off the slag heap, and still warm."), ("DRIP", "It just keeps coming."),
+            ("BUCKET", "A bucket, mostly. It has been hit by everybody."), ("COLD CUTS", "Lives in the store. Stiff till round two."), ("LAUNDRY DAY", "All sleeves."), ("SCALD", "Keep out from in front of it.")
+        };
+        static (string name, string line) House(int arc) => house[Mathf.Clamp(arc, 1, 12) - 1];
+
+        public const int SmallFights = 3;
+        static readonly float[] smallHard = { -2.5f, -1f, 0.2f }, smallPay = { 0.65f, 1f, 1.4f };
+        public static readonly string[] SmallNames = { "AN EASY ONE", "A FAIR ONE", "A HARD ONE" };
+
+        /// <summary>One of tonight's three. They move round the ships as they're fought, and there are always three.</summary>
+        public static JobState Small(StoryState s, int i)
+        {
+            int arc = (s.small * 5 + i * 4) % 12 + 1;
+            return new JobState
+            {
+                small = true, den = true, arc = arc, scrapper = House(arc).name, over = "the money", pay = smallPay[i], back = s.step,
+                hard = Mathf.Clamp(HardFor(s, false) + smallHard[i], 1f, 9.5f)
+            };
+        }
+        public static string SmallLine(int arc) => House(arc).line;
+
+        /// <summary>Win or lose it covers the worst it can do to the machine, so nobody is ever stuck.</summary>
+        public static int SmallPurse(StoryState s, float pay, bool won) => won ? Mathf.Max(Condition.LossFee, Mathf.RoundToInt(Condition.PurseFor(s.at / 3, true) * pay)) : Condition.LossFee;
+
+        static readonly string[] calls =
+        {
+            "Anybody for the house machine? You, there. Nine. Mind the pipe.", "No matter, no Clerk, no refunds. Money on the crate. Go on.", "House against Nine! It's only money! It's hardly even that!", "You again. Good. The last one cried."
+        };
+        public static Scene SmallCall(JobState j, int n) => new Scene
+        {
+            Id = "small", Place = Place.Den, Cast = new Who[0], Fighter = j.scrapper,
+            Beats = new[] { new Beat { Kind = BeatKind.Caption, Text = WhereOf(j.arc, true) + "." }, Say(Who.House, calls[Roll(n, calls.Length)], true), new Beat { Kind = BeatKind.Sting, Sting = Sting.Bell } }
+        };
 
         // ---------------------------------------------------------------- where it's fought
 

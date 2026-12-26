@@ -28,6 +28,7 @@ namespace ScrapJockey
             public int scrap;
             public List<WornPart> worn = new List<WornPart>();
             public int[] tune = new int[Tuning.Count];      // RSB-T85
+            public int[] gear = new int[Gear.Count];        // RSB-T174
         }
 
         static Kept kept = Fresh();
@@ -101,6 +102,7 @@ namespace ScrapJockey
             if (kept.worn == null) kept.worn = new List<WornPart>();
             Condition.Tidy(kept.worn);
             kept.tune = Tuning.Tidy(kept.tune);
+            kept.gear = Gear.Tidy(kept.gear);
             kept.robot.@base = Stock;
             kept.robot.name = CleanName(kept.robot.name);
             if (kept.robot.parts == null) kept.robot.parts = new List<SlotChoice>();
@@ -186,13 +188,13 @@ namespace ScrapJockey
 
         /// <summary>What a plan would come to in a role, in the state the robot is in, or as it would be repaired.</summary>
         public static RobotStats StatsOf(RobotPlan plan, string role, bool repaired = false) =>
-            Condition.On(repaired ? asNew : kept.worn, Tuning.On(kept.tune, Roles.On(role, PartStats.Of(plan))));
+            Condition.On(repaired ? asNew : kept.worn, Gear.On(kept.gear, Tuning.On(kept.tune, Roles.On(role, PartStats.Of(plan)))));
 
         /// <summary>The same with only one slot put right.</summary>
         public static RobotStats StatsWithout(string slot)
         {
             string stem = PartStats.StemOf(slot);
-            return Condition.On(kept.worn.FindAll(w => w.slot != stem), Tuning.On(kept.tune, Roles.On(Role, PartStats.Of(Robot))));
+            return Condition.On(kept.worn.FindAll(w => w.slot != stem), Gear.On(kept.gear, Tuning.On(kept.tune, Roles.On(Role, PartStats.Of(Robot)))));
         }
 
         // Tuning (RSB-T85).
@@ -205,7 +207,7 @@ namespace ScrapJockey
         {
             var t = (int[])kept.tune.Clone();
             t[stat] = Math.Min(Tuning.MostLevel, t[stat] + 1);
-            return Condition.On(kept.worn, Tuning.On(t, Roles.On(Role, PartStats.Of(Robot))));
+            return Condition.On(kept.worn, Gear.On(kept.gear, Tuning.On(t, Roles.On(Role, PartStats.Of(Robot)))));
         }
 
         public static bool Tune(int stat)
@@ -214,6 +216,30 @@ namespace ScrapJockey
             if (cost == 0 || cost > kept.scrap) return false;
             kept.scrap -= cost;
             kept.tune[stat]++;
+            Write();
+            return true;
+        }
+
+        // Gear (RSB-T174).
+        public static int MarkOf(int kind) => kept.gear[kind];
+        public static int GearCost(int kind) => Gear.CostOf(kept.gear[kind]);
+        /// <summary>How far the Scrapper has been brought on, 0 to 5, for setting against what a milestone carries.</summary>
+        public static float Mark => Gear.MarkOf(kept.gear, kept.tune);
+
+        /// <summary>What the robot would come to with the next mark of one kind.</summary>
+        public static RobotStats StatsGeared(int kind)
+        {
+            var g = (int[])kept.gear.Clone();
+            g[kind] = Math.Min(Gear.MostMark, g[kind] + 1);
+            return Condition.On(kept.worn, Gear.On(g, Tuning.On(kept.tune, Roles.On(Role, PartStats.Of(Robot)))));
+        }
+
+        public static bool Buy(int kind)
+        {
+            int cost = GearCost(kind);
+            if (cost == 0 || cost > kept.scrap) return false;
+            kept.scrap -= cost;
+            kept.gear[kind]++;
             Write();
             return true;
         }

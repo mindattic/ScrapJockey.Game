@@ -18,13 +18,57 @@ namespace ScrapJockey
             foreach (Turn t in StoryScript.Plot) if (t.Job != null && t.Job.Id == id) return t.Job;
             return null;
         }
+        /// <summary>In a den for the money, with nothing being settled (RSB-T174).</summary>
+        public bool OnSmall => OnJob && state.job.small;
+
+        /// <summary>The gear the other corner carries: a milestone's own, or the ordinary run of it.</summary>
+        public float Carries
+        {
+            get
+            {
+                if (state == null) return 0f;
+                if (OnSmall) return Mathf.Max(0f, Jobs.Ordinary(state) - 0.5f);
+                int mark = Jobs.MilestoneOf(OnJob ? state.job.scrapper : Matter.Fighter);
+                return mark > 0 ? mark : Jobs.Ordinary(state);
+            }
+        }
+
+        /// <summary>How much heavier than its gear the other corner is.</summary>
+        public float Heft => state == null || OnSmall ? 1f : Jobs.HeftOf(OnJob ? state.job.scrapper : Matter.Fighter);
+
+        /// <summary>Who the next bout on the page is against, if it's a milestone; or null.</summary>
+        string MilestoneDue
+        {
+            get
+            {
+                string who = state.pending != "" ? SetOf(state.pending).Scrapper : DocketDue || state.Step == Step.Appeal ? Matter.Fighter : "";
+                return Jobs.MilestoneOf(who) > 0 ? who : null;
+            }
+        }
+
+        static string M(float mark) => mark.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        static bool Under(string scrapper) => Garage.Mark < Jobs.MilestoneOf(scrapper) - 0.3f;
+
+        /// <summary>What there is to get ready for, for the page.</summary>
+        string MilestoneLine
+        {
+            get
+            {
+                string who = Jobs.NextMilestone(state);
+                if (who == null) return "";
+                int off = Jobs.BoutOf(who) - BoutNumber;
+                return (off <= 0 ? "MILESTONE: " + who : "NEXT MILESTONE: " + who + ", IN " + off + (off == 1 ? " BOUT" : " BOUTS")) + ".  IT CARRIES MARK " + Jobs.MilestoneOf(who) + " GEAR.  YOURS IS MARK " + M(Garage.Mark) +
+                       (warned ? ".  PRESS AGAIN TO GO ANYWAY" : off <= 0 && Under(who) ? ".  NOT YET" : "");
+            }
+        }
+
         SetJob Set => OnJob && state.job.set != "" ? SetOf(state.job.set) : null;
 
         /// <summary>The Scrapper in the other corner when it's one of the hundred, or null when it's one of the ten.</summary>
         public RobotDef Def => OnJob ? Jobs.Make(state.job.scrapper, state.job.hard, state.at + 1) : null;
 
         /// <summary>What this bout pays.</summary>
-        public int Purse(bool won) => OnJob ? Purse(state.job.den, won) : Condition.PurseFor(state == null ? 0 : state.at, won);
+        public int Purse(bool won) => OnSmall ? Jobs.SmallPurse(state, state.job.pay, won) : OnJob ? Purse(state.job.den, won) : Condition.PurseFor(state == null ? 0 : state.at, won);
         int Purse(bool den, bool won) => Mathf.RoundToInt(Condition.PurseFor(state.at / 3, won) * Jobs.PayOf(den));
 
         /// <summary>Where it's being fought, and which kind of room that is.</summary>
@@ -109,6 +153,7 @@ namespace ScrapJockey
             JobState j = state.job;
             SetJob set = Set;
             j.on = false;
+            if (j.small) { state.small++; At((Step)j.back); Season(); return; }
             if (set != null && !j.won) { At(Step.Season); Season(); return; }
             state.found++;
             if (set != null) state.pending = "";
@@ -126,6 +171,67 @@ namespace ScrapJockey
                 Id = "job-lost", Place = Jobs.PlaceOf(set.Arc, set.Den), Cast = new[] { Who.Bettany }, Fighter = set.Scrapper,
                 Beats = new[] { new Beat { Kind = BeatKind.Say, Who = Who.Bettany, ToNine = true, Text = "Up. Slowly. That one's not over, and they know it's not over. We'll mend the machine, and then you'll go back in." } }
             };
+        }
+
+        // ---------------------------------------------------------------- small fights (RSB-T174)
+
+        void OpenSmall()
+        {
+            Still(Page.Small);
+            menu = 1;
+        }
+
+        void StartSmall(int i)
+        {
+            state.job = Jobs.Small(state, i);
+            state.job.on = true;
+            At(Step.Job);
+            Resume();
+        }
+
+        void TickSmall(GameInput gi)
+        {
+            if (gi.Back) { AudioHub.I.Play(Sfx.Back); Season(); return; }
+            if (gi.Up || gi.Down) { menu = (menu + (gi.Up ? Jobs.SmallFights - 1 : 1)) % Jobs.SmallFights; AudioHub.I.Play(Sfx.Select, 0.5f); }
+            if (gi.Confirm && still > 0.35f) { AudioHub.I.Play(Sfx.Clink, 0.6f); StartSmall(menu); }
+        }
+
+        void DrawSmall()
+        {
+            float W = Ui.Width, x = W * 0.5f - 470f, wide = 940f;
+            Ui.Fill(new Rect(0f, 0f, W, Ui.Height), new Color(0f, 0f, 0f, 0.8f));
+            Ui.Text(new Rect(x, 24f, wide, 46f), "SMALL FIGHTS", 36, Pal.Bright, TextAnchor.MiddleLeft);
+            Small(x, 76f, wide, "The dens, tonight. Nothing gets settled and nobody writes it down. It's for the money, as often as you like.", 18, Pal.Mid);
+            Ui.Text(new Rect(x, 24f, wide, 46f), "SCRAP " + Garage.Scrap, 22, Pal.Bright, TextAnchor.MiddleRight);
+            for (int i = 0; i < Jobs.SmallFights; i++)
+            {
+                JobState j = Jobs.Small(state, i);
+                bool on = i == menu;
+                var r = new Rect(x, 158f + i * 134f, wide, 122f);
+                if (on) Ui.Fill(r, new Color(0.33f, 0f, 0f, 0.65f));
+                Ui.Frame(r, on ? Waiting : Pal.Dark);
+                Color c = on ? Pal.Bright : Pal.Mid;
+                Ui.Text(new Rect(r.x + 20f, r.y + 8f, wide, 36f), Jobs.SmallNames[i] + ": " + j.scrapper, 27, c, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(r.x + 20f, r.y + 46f, wide, 24f), Jobs.WhereOf(j.arc, true), 17, c, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(r.x + 20f, r.y + 76f, wide, 24f), Jobs.SmallLine(j.arc), 16, Pal.Mid, TextAnchor.MiddleLeft);
+                Ui.Text(new Rect(r.x, r.y + 8f, wide - 20f, 36f), "WIN " + Jobs.SmallPurse(state, j.pay, true) + "     LOSE " + Jobs.SmallPurse(state, j.pay, false), 22, c, TextAnchor.MiddleRight);
+                if (!Clicked(r)) continue;
+                Event.current.Use();
+                if (on) StartSmall(i); else menu = i;
+                return;
+            }
+            Ui.Text(new Rect(x, 590f, wide, 26f), MilestoneLine, 16, Pal.Bright, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(x, 684f, wide, 26f), "UP / DOWN     ENTER  FIGHT     ESC  BACK", 15, Pal.Mid, TextAnchor.MiddleLeft);
+        }
+
+        /// <summary>The bot gets itself ready for a milestone as a player would: small fights till its gear will do. True if it has gone to one.</summary>
+        bool Grind()
+        {
+            if (!Campaign.On || passBouts) return false;
+            Campaign.Shop();
+            if (MilestoneDue == null || !Under(MilestoneDue)) return false;
+            StartSmall(1);
+            return true;
         }
 
         // ---------------------------------------------------------------- the manifest
@@ -392,11 +498,20 @@ namespace ScrapJockey
             }
         }
 
-        /// <summary>-scene manifest, talk, other or where.</summary>
+        /// <summary>-scene manifest, talk, other, where, small or milestone.</summary>
         bool PicturePage(string name)
         {
-            if (name != "manifest" && name != "talk" && name != "other" && name != "where") return false;
+            if (name != "manifest" && name != "talk" && name != "other" && name != "where" && name != "small" && name != "milestone") return false;
             state.Step = Step.Season;
+            if (name == "small") { OpenSmall(); return true; }
+            if (name == "milestone")
+            {
+                // As it is when the next matter on the docket is a milestone and all the jobs before it are done.
+                foreach (Turn t in StoryScript.Plot) if (t.Gap == state.at) state.told.Add(t.Id);
+                state.found = Jobs.Need(state.at);
+                Season();
+                return true;
+            }
             OpenManifest();
             if (name == "manifest") { MoveRoll(3); return true; }
             Approach();

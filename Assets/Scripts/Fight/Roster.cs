@@ -61,6 +61,18 @@ namespace ScrapJockey
         public int Music;
         public List<PartSpec> Parts = new List<PartSpec>();
 
+        /// <summary>The same fighter carrying gear of a mark (RSB-T174): it hits harder and takes more. heft is more again, for a milestone.</summary>
+        public RobotDef Carrying(float mark, float heft = 1f)
+        {
+            if (mark <= 0f && heft == 1f) return this;
+            var d = (RobotDef)MemberwiseClone();
+            float worth = Gear.Worth(mark) * heft;
+            d.Hp *= worth;
+            d.PlateHp *= worth;
+            d.Damage *= worth;
+            return d;
+        }
+
         // ---------------------------------------------------------------- building it
 
         /// <summary>The designs are drawn at a man's size and built this much bigger.</summary>

@@ -17,6 +17,9 @@ namespace ScrapJockey
         public static int Bouts { get; private set; }
         public static bool On => Bouts > 0;
         static float skill = 0.9f, greed = 0.35f;
+        /// <summary>-geared N: the bot's Scrapper with N levels of every tuning and mark N of all its gear. -carries N: the fighter's own gear (RSB-T174).</summary>
+        public static int Geared { get; private set; }
+        public static float Carries { get; private set; }
         static int done, won;
         static string tune = "";
         static readonly List<float> firstDowns = new List<float>();
@@ -29,6 +32,8 @@ namespace ScrapJockey
                 if (args[i] == "-skill") float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out skill);
                 if (args[i] == "-greed") float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out greed);
                 if (args[i] == "-tune") tune = args[i + 1];
+                if (args[i] == "-geared" && int.TryParse(args[i + 1], out int g)) Geared = Mathf.Clamp(g, 0, Gear.MostMark);
+                if (args[i] == "-carries" && float.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out float c)) Carries = Mathf.Clamp(c, 0f, Gear.MostMark);
             }
             if (On) Tune();
         }
@@ -50,6 +55,17 @@ namespace ScrapJockey
                 }
                 f.SetValue(def, f.FieldType == typeof(int) ? (object)Mathf.RoundToInt(v) : f.FieldType == typeof(bool) ? v > 0f : (object)v);
                 Debug.Log("[ScrapJockey] tuned " + one);
+            }
+        }
+
+        public static RobotStats Stats
+        {
+            get
+            {
+                int[] tuned = new int[Tuning.Count], marks = new int[Gear.Count];
+                for (int i = 0; i < tuned.Length; i++) tuned[i] = Geared;
+                for (int i = 0; i < marks.Length; i++) marks[i] = Geared;
+                return Gear.On(marks, Tuning.On(tuned, PartStats.Of(Garage.Robot)));
             }
         }
 

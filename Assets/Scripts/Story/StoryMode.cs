@@ -22,7 +22,7 @@ namespace ScrapJockey
         public static bool Pictures { get; private set; }
         public static bool Auto { get; private set; }
 
-        enum Page { Front, Scene, Season, Credits, Board, Manifest, Talk }
+        enum Page { Front, Scene, Season, Credits, Board, Manifest, Talk, Small }
 
         struct Said { public string Who, Text; }
 
@@ -38,7 +38,7 @@ namespace ScrapJockey
         float letters, waited, fade, still, caption;
         int length, ticked;
         string captionText = "";
-        bool fading, menuOpen, logOpen, sure;
+        bool fading, menuOpen, logOpen, sure, warned;
         int menu, choice, logUp;
         readonly List<Said> log = new List<Said>();
         Action done;
@@ -214,7 +214,9 @@ namespace ScrapJockey
                     Play(() => { At(Step.Done); Credits(); }, StoryScript.Home, state.file == StoryScript.Opened ? StoryScript.EndOpened : StoryScript.EndKept, StoryScript.Last);
                     break;
                 case Step.Done: Season(); break;
-                case Step.Job: Play(Bout, Set != null ? Set.Before : Jobs.Reading(state.job)); break;
+                case Step.Job: Play(Bout, OnSmall ? Jobs.SmallCall(state.job, state.small) : Set != null ? Set.Before : Jobs.Reading(state.job)); break;
+                case Step.JobWon when OnSmall:
+                case Step.JobLost when OnSmall: JobOver(); break;
                 case Step.JobWon: Play(JobOver, Set != null ? Set.Won : Jobs.Result(state.job)); break;
                 case Step.JobLost: Play(JobOver, JobLost()); break;
             }
@@ -244,6 +246,12 @@ namespace ScrapJockey
         {
             if (state == null) return;
             if (Pictures) Debug.Log("[ScrapJockey] story: bout " + BoutNumber + " " + (OnJob ? state.job.scrapper + " hard " + state.job.hard.ToString("0.0") + " made " + Designs.Difficulty(Def).ToString("0.0") + (state.job.set != "" ? " set " + state.job.set : " over " + state.job.over) : Matter.Fighter + " docket") + (won ? " won" : " lost") + ", " + Jobs.RankOf(state));
+            if (OnSmall)
+            {
+                state.job.won = won;
+                At(won ? Step.JobWon : Step.JobLost);
+                return;
+            }
             if (!won) state.appeals++;
             StorySave.Fought(state, OnJob ? state.job.scrapper : Matter.Fighter, won);
             if (OnJob)
@@ -283,7 +291,7 @@ namespace ScrapJockey
             now = null;
             queue.Clear();
             menu = 0;
-            sure = false;
+            sure = warned = false;
             still = 0f;
             fading = false;
             fade = 1f;
@@ -303,12 +311,13 @@ namespace ScrapJockey
                 if (menuOpen) return new[] { "RESUME", "WHAT WAS SAID", "SKIP THIS SCENE", "OPTIONS", "LEAVE TO TITLE" };
                 if (page == Page.Front) return sure ? new[] { "KEEP MY STORY", "START AGAIN" } : new[] { "CONTINUE", "NEW STORY", "BACK" };
                 if (page != Page.Season) return new string[0];
-                if (state.Step == Step.Done) return new[] { "WORKSHOP", "THE FLOTILLA", "TITLE" };
+                if (state.Step == Step.Done) return new[] { "SMALL FIGHTS", "WORKSHOP", "THE FLOTILLA", "TITLE" };
                 var list = new List<string>();
                 if (state.pending != "") list.Add(SetOf(state.pending).Title);
                 else if (state.Step == Step.Appeal) list.Add("APPEAL");
                 else if (DocketDue) list.Add("NEXT MATTER");
                 if (CanLook) list.Add("LOOK FOR WORK");
+                list.Add("SMALL FIGHTS");
                 list.AddRange(new[] { Garage.HasNews ? "WORKSHOP (NEW PARTS)" : "WORKSHOP", "THE FLOTILLA", "TITLE" });
                 return list.ToArray();
             }
@@ -320,6 +329,11 @@ namespace ScrapJockey
             if (i < 0 || i >= items.Length) return;
             menu = i;
             string item = items[i];
+            // Turning up to a milestone without the gear for it takes a second press.
+            bool goes = page == Page.Season && MilestoneDue != null && state.Step != Step.Done && i == 0;
+            if (goes && !warned && !Auto && Under(MilestoneDue)) { warned = true; AudioHub.I.Play(Sfx.Back, 0.6f); return; }
+            if (goes && Auto && Grind()) return;
+            warned = false;
             AudioHub.I.Play(Sfx.Select, 0.6f);
             if (item == "RESUME") menuOpen = false;
             else if (item == "WHAT WAS SAID") { menuOpen = false; OpenLog(); }
@@ -333,6 +347,7 @@ namespace ScrapJockey
             else if (item == "LOOK FOR WORK") { if (Auto) FindJob(); else OpenManifest(); }
             else if (page == Page.Season && state.pending != "" && item == SetOf(state.pending).Title) StartSet();
             else if (item == "NEXT MATTER") { At(Step.Before); Resume(); }
+            else if (item == "SMALL FIGHTS") OpenSmall();
             else if (item == "THE FLOTILLA") OpenBoard();
             else if (item.StartsWith("WORKSHOP")) ask = Ask.Workshop;
             else ask = Ask.Title;
@@ -553,6 +568,7 @@ namespace ScrapJockey
             if (page == Page.Board) { TickBoard(gi); return; }
             if (page == Page.Manifest) { TickManifest(gi); return; }
             if (page == Page.Talk) { TickTalk(gi); return; }
+            if (page == Page.Small) { TickSmall(gi); return; }
             Navigate(gi, page == Page.Season);
             if (gi.Back)
             {

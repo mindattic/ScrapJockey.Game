@@ -25,6 +25,7 @@ namespace ScrapJockey
                 case Page.Board: DrawBoard(); break;
                 case Page.Manifest: DrawManifest(); break;
                 case Page.Talk: DrawTalk(); break;
+                case Page.Small: DrawSmall(); break;
             }
             if (page == Page.Scene && !menuOpen && !logOpen && Clicked(new Rect(0f, 0f, Ui.Width, Ui.Height)))
             {
@@ -225,13 +226,13 @@ namespace ScrapJockey
 
             // Between matters: how much work is to be had before the Clerk reads the next one, and how far there is to climb.
             int need = Jobs.Need(state.at);
-            string work = state.Step == Step.Done ? "ALL HUNDRED BOUTS ARE SETTLED" : state.at >= all.Length ? "ONE DOOR LEFT" : DocketDue || state.Step == Step.Appeal ? "THE CLERK IS READY TO READ THE NEXT MATTER" :
+            string work = state.Step == Step.Done ? "ALL HUNDRED BOUTS ARE SETTLED" : state.at >= all.Length ? "ONE DOOR LEFT" : state.Step == Step.Appeal ? "THE CLERK HAS ENTERED YOUR APPEAL" : DocketDue ? "THE CLERK IS READY TO READ THE NEXT MATTER" :
                           "JOBS DONE " + state.found + " OF " + need + " BEFORE THE NEXT MATTER IS READ";
             Ui.Text(new Rect(x, 494f, wide, 24f), work + (state.blood > 0 ? "     BAD BLOOD " + state.blood : ""), 17, Pal.Bright, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(x, 494f, wide, 24f), Jobs.NextOf(state), 17, Pal.Mid, TextAnchor.MiddleRight);
 
             DrawVoyage(x, wide);
-            DrawItems(656f, Items.Length > 4 ? 18 : 20, true);
+            DrawItems(656f, Items.Length > 5 ? 14 : Items.Length > 4 ? 17 : 20, true);
         }
 
         static void Stands(float x, ref float y, string name, string role)
@@ -263,7 +264,7 @@ namespace ScrapJockey
                 (TopSpeed * 100f).ToString("0.0", plain) + "% OF THE SPEED OF LIGHT          " +
                 (turned ? "SLOWING DOWN, ALL TWELVE SHIPS" : DaysToTurnover + (DaysToTurnover == 1 ? " DAY" : " DAYS") + " TO TURNOVER");
             Ui.Text(new Rect(x, 584f, wide, 24f), say, 16, Pal.Mid);
-            if (state.Step == Step.Appeal) Ui.Text(new Rect(x, 612f, wide, 26f), "THE CLERK HAS ENTERED YOUR APPEAL.", 18, Pal.Bright);
+            Ui.Text(new Rect(x, 616f, wide, 26f), MilestoneLine, 17, warned ? Waiting : Pal.Bright);
         }
     }
 }

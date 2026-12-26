@@ -17,7 +17,7 @@ namespace ScrapJockey
     {
         public static WorkshopScreen I { get; private set; }
 
-        enum Act { None, Random, Stock, Rename, Sides, Leave, New, Fight, Mend, Tune }
+        enum Act { None, Random, Stock, Rename, Sides, Leave, New, Fight, Mend, Tune, Gear }
         /// <summary>The pilot's robot; the opponents; who a new one starts from; and one opponent being changed.</summary>
         enum Page { Mine, List, Start, Edit }
 
@@ -231,6 +231,8 @@ namespace ScrapJockey
                 rows.Add(new Row { Label = "KEEPING IT" });
                 rows.Add(new Row { Role = true, Label = "ROLE" });
                 rows.Add(new Row { Act = Act.Mend, Label = "REPAIR ALL" });
+                rows.Add(new Row { Label = "BETTER GEAR" });
+                for (int i = 0; i < Gear.Count; i++) rows.Add(new Row { Act = Act.Gear, Stat = i, Label = Gear.NameOf(i) });
                 rows.Add(new Row { Label = "TUNING IT" });
                 for (int i = 0; i < Tuning.Count; i++) rows.Add(new Row { Act = Act.Tune, Stat = i, Label = Tuning.NameOf(i) });
             }
@@ -321,10 +323,10 @@ namespace ScrapJockey
                 return;
             }
             RobotPlan plan = Plan;
-            if (page == Page.Mine && (Now.Role || Now.Act == Act.Mend || Now.Act == Act.Tune || Repairable))
+            if (page == Page.Mine && (Now.Role || Now.Act == Act.Mend || Now.Act == Act.Tune || Now.Act == Act.Gear || Repairable))
             {
                 now = Garage.Stats;
-                next = Now.Act == Act.Tune ? Garage.StatsTuned(Now.Stat) : Now.Role ? Garage.StatsOf(plan, Candidate) : Repairable ? Garage.StatsWithout(Now.Slot) : Garage.StatsOf(plan, Garage.Role, true);
+                next = Now.Act == Act.Tune ? Garage.StatsTuned(Now.Stat) : Now.Act == Act.Gear ? Garage.StatsGeared(Now.Stat) : Now.Role ? Garage.StatsOf(plan, Candidate) : Repairable ? Garage.StatsWithout(Now.Slot) : Garage.StatsOf(plan, Garage.Role, true);
                 if (Now.Slot != null) Garage.Seen(Now.Slot, Candidate);
                 Show(plan);
                 return;
@@ -367,6 +369,16 @@ namespace ScrapJockey
             bool done = Garage.Tune(Now.Stat);
             AudioHub.I.Play(done ? Sfx.Ready : Sfx.Back, 0.7f);
             Say(done ? "TUNED" : cost == 0 ? "AS GOOD AS IT GETS" : (cost - Garage.Scrap) + " SCRAP SHORT");
+            Look();
+        }
+
+        /// <summary>Buys the next mark of the gear the list is on (RSB-T174).</summary>
+        void BuyIt()
+        {
+            int cost = Garage.GearCost(Now.Stat);
+            bool done = Garage.Buy(Now.Stat);
+            AudioHub.I.Play(done ? Sfx.Ready : Sfx.Back, 0.7f);
+            Say(done ? "BOLTED ON. " + Gear.MadeOf(Now.Stat, Garage.MarkOf(Now.Stat)) : cost == 0 ? "THERE'S NOTHING HEAVIER" : (cost - Garage.Scrap) + " SCRAP SHORT. SMALL FIGHTS PAY");
             Look();
         }
 
@@ -507,6 +519,7 @@ namespace ScrapJockey
         {
             if (act == Act.Mend) { Mend(null); return; }
             if (act == Act.Tune) { TuneIt(); return; }
+            if (act == Act.Gear) { BuyIt(); return; }
             AudioHub.I.Play(act == Act.Random || act == Act.Stock ? Sfx.Clink : Sfx.Select);
             switch (act)
             {
@@ -937,6 +950,12 @@ namespace ScrapJockey
                     Ui.Segments(new Rect(inside.x + 118f, inside.y + 5f, 74f, 11f), level / (float)Tuning.MostLevel, Tuning.MostLevel, sel ? Pal.Bright : Pal.Mid, Pal.Dark);
                     Ui.Text(inside, cost == 0 ? "DONE" : cost + " SCRAP", 14, sel || cost > 0 && cost <= Garage.Scrap ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 }
+                else if (w.Act == Act.Gear)
+                {
+                    int mark = Garage.MarkOf(w.Stat), cost = Garage.GearCost(w.Stat);
+                    Ui.Segments(new Rect(inside.x + 118f, inside.y + 5f, 74f, 11f), mark / (float)Gear.MostMark, Gear.MostMark, sel ? Pal.Bright : Pal.Mid, Pal.Dark);
+                    Ui.Text(inside, cost == 0 ? "DONE" : cost + " SCRAP", 14, sel || cost > 0 && cost <= Garage.Scrap ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
+                }
                 else if (w.Value != null) Ui.Text(inside, w.Value, 14, sel ? Pal.Bright : Pal.Mid, TextAnchor.MiddleRight);
                 if (click && r.Contains(e.mousePosition)) hit = i;
             }
@@ -951,9 +970,9 @@ namespace ScrapJockey
             e.Use();
             Act act = rows[hit].Act;
             bool again = hit == row;        // a first click on a stat only looks at it: tuning costs scrap
-            if (act == Act.None || act == Act.Tune && !again) AudioHub.I.Play(Sfx.Select, 0.5f);
+            if (act == Act.None || (act == Act.Tune || act == Act.Gear) && !again) AudioHub.I.Play(Sfx.Select, 0.5f);
             Pick(hit);
-            if (act != Act.None && (act != Act.Tune || again)) Do(act);
+            if (act != Act.None && (act != Act.Tune && act != Act.Gear || again)) Do(act);
         }
 
         static bool HasNews(string slot)
@@ -1102,6 +1121,10 @@ namespace ScrapJockey
                     int due = Garage.TuneCost(Now.Stat);
                     says = new[] { Now.Label, Tuning.LineOf(Now.Stat), "Level " + Garage.LevelOf(Now.Stat) + " of " + Tuning.MostLevel + ".", due == 0 ? "As good as it gets." : "The next costs " + due + ". You have " + Garage.Scrap + ".", due == 0 ? "" : "ENTER  TUNE IT. It's kept for good." };
                     break;
+                case Act.Gear:
+                    int owed = Garage.GearCost(Now.Stat), mark = Garage.MarkOf(Now.Stat);
+                    says = new[] { Now.Label, Gear.LineOf(Now.Stat), "Mark " + mark + " of " + Gear.MostMark + ": " + Gear.MadeOf(Now.Stat, mark) + ".", owed == 0 ? "There's nothing heavier aboard." : "Next: " + Gear.MadeOf(Now.Stat, mark + 1) + ".", owed == 0 ? "" : "It costs " + owed + ". You have " + Garage.Scrap + "." };
+                    break;
                 case Act.Random: says = new[] { "RANDOMISE", "A Scrapper thrown together from the", "parts you own." }; break;
                 case Act.Stock: says = new[] { "STOCK", "Every slot back to " + Garage.Stock + "'s part.", "The parts you've won are kept." }; break;
                 case Act.Rename: says = Naming ? new[] { "RENAME", "Type it, or up and down for a letter", "and left and right to move along." }
@@ -1115,12 +1138,12 @@ namespace ScrapJockey
         }
 
         /// <summary>
-        /// The five stats as bars from 70 to 135, with a notch at 100 where a stock robot stands. What the part being tried on
+        /// The five stats as bars from 70 to 170, with a notch at 100 where a stock robot stands. What the part being tried on
         /// adds blinks at the end of its bar; what it would lose is left as an outline.
         /// </summary>
         void DrawStats(float x)
         {
-            const float Low = 0.7f, High = 1.35f, Rh = 32f;
+            const float Low = 0.7f, High = 1.7f, Rh = 32f;
             float top = Bottom - RobotStats.Names.Length * Rh - 26f, bx = x + 92f, bw = RightW - 92f - 116f;
             Ui.Fill(new Rect(x, top - 10f, RightW, 2f), Pal.Dark);
             float At(float v) => bw * Mathf.Clamp01((v - Low) / (High - Low));

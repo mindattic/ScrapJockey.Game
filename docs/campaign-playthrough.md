@@ -1,8 +1,12 @@
 # Playing the campaign from start to finish (RSB-T89)
 
 **This was the campaign of ten fights.** It has a hundred now (RSB-T162): see [story-bible.md](story-bible.md). The new one has been run from the first page to the credits both ways
-round with every bout passed as won: 100 bouts, nobody met twice, hardness climbing from 1 to 10. The bot boxed the first seven of them for real and won, in 18 to 128 seconds each. **Nobody
-has boxed all hundred.** At about a minute and a half a bout with the pages between, expect six to eight hours.
+round with every bout passed as won: 100 bouts, nobody met twice, hardness climbing from 1 to 10. The bot boxed the first seven of them for real and won, in 18 to 128 seconds each. No person
+has boxed all hundred. At about a minute and a half a bout with the pages between, expect six to eight hours.
+
+**With gear and milestones (RSB-T174)** the bot boxed 98 of the hundred for real, fast, at skill 0.6, and was saving up for SOVEREIGN when this was written. It took 25 small fights for
+the money: 7 before FURNACE, 10 before HALYARD, 6 before KETTLEDRUM, and 2 so far before SOVEREIGN. It lost 9 bouts, all from the 55th on. It beat every milestone it reached at the first go,
+with the gear they ask for. Bouts took 17 to 178 seconds.
 
 2026-12-26. The bot boxed and turned the pages (`-campaign`); it was watched in pictures taken every 1.5 to 5 seconds, with the sound off. No person has
 boxed it yet, and nobody has listened to it. The bot lands about 95% of what it throws and throws two or three punches a second, so its numbers flatter a player.

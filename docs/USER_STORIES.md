@@ -192,3 +192,10 @@ _Nothing recorded yet._
 | RSB-T169 | 2026-12-26 | feature | closed | Everyone aboard, by ship: work, family, temper and who they are at odds with | 949d587 |
 | RSB-T170 | 2026-12-26 | feature | closed | Pick a quarrel off the manifest, win over both sides, and it is fought in the Den: a lie always works and costs bad blood | b447baf |
 | RSB-T171 | 2026-12-26 | feature | closed | Jobs are fought aboard the other side's ship: a sanctioned hall with bunting and chairs, or a low den with pipes, crates and a standing crowd; plus the knock-out cup. | 8d5525b |
+| RSB-T172 | 2026-12-26 | feature | open | Some fights are too hard for a stock Scrapper: earn cash in small repeatable fights, buy better gear and tuning, then take the milestone. | — |
+| RSB-T173 | 2026-12-26 | fix | open | The owner's correction: rewrite the plot so Thea is an old flame from school, with no marriage and no shared children. | — |
+| RSB-T174 | 2026-12-26 | feature | open | Four kinds of gear in five marks; repeatable den fights off the hundred; eight milestone fights that carry gear of their own, with what to bring shown first. | — |
+| RSB-T175 | 2026-12-26 | feature | open | Every crowd member is one whole person who stays the same all bout, sits behind the stands, and does what crowds do: whisper, point, spot somebody and wave, cheer, wince, jeer. | — |
+| RSB-T176 | 2026-12-26 | feature | open | Rigged people from the Microsoft Rocketbox library (MIT), each rendered whole through the same 28 moments; one card per person, who stays the same person for the whole bout. | — |
+| RSB-T177 | 2026-12-26 | feature | open | Neighbours lean together and whisper, point things out, look about, spot somebody across the hall and wave; all in their own time. | — |
+| RSB-T178 | 2026-12-26 | feature | open | Solid black fronts on every row, with the wire lines over them, so people stand behind the stands. | — |
