@@ -68,6 +68,8 @@ namespace ScrapJockey
                 Say(Who.Bettany, "You don't have to like who's paying. You don't have to think they're right. You have to turn up, so they don't."),
                 Say(Who.Wren, "We did it at school. Gen Nought got on. Gen One heard all about it. We're Gen Three. Nobody asked us."),
                 Say(Who.Bettany, "And nobody gets off, and nobody can sleep through it. So we have it out, one a side, with a bell."),
+                Say(Who.Wren, "It says Albin Takahashi on the roll. It says struck off, as well."),
+                Nine(Who.Bettany, "Nobody goes by the roll in here. Arc Nine's jockey is Nine. And a jockey who isn't on the board is a Scrapper Rat. That's you, till you climb out of it."),
                 Nine(Who.Bettany, "I drove the first Scrapper there ever was. It taught me two things. Stand right, and the rest is arithmetic."),
                 Say(Who.Wren, "That's one thing."),
                 Say(Who.Bettany, "Ask me for the other when you've got the first."),

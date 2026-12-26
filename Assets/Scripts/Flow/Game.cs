@@ -75,7 +75,7 @@ namespace ScrapJockey
                 if (args[i] == "-robot" && i + 1 < args.Length) exhibition = LoadRobot(args[i + 1]);
                 if (args[i] == "-fight" && i + 1 < args.Length)
                 {
-                    exhibition = Workshop.Fighter(args[i + 1]);
+                    exhibition = Workshop.Fighter(args[i + 1]) ?? OneOfTheHundred(args[i + 1], args);
                     if (exhibition == null) Debug.LogError("[ScrapJockey] no fighter called " + args[i + 1] + ". There are " + string.Join(", ", Array.ConvertAll(Roster.All, d => d.Name)));
                 }
                 if (args[i] == "-gallery" && i + 1 < args.Length) galleryDir = args[i + 1];
@@ -122,13 +122,19 @@ namespace ScrapJockey
         {
             if (State == Mode.Story && m != Mode.Story) StoryMode.I.Close();
             if (State == Mode.Online && m != Mode.Online) OnlineMode.I.Close();
-            SoundPage.Close();
+            OptionsPage.Close();
             BindsPage.Close();
             CreditsPage.Close();
             State = m;
             ModeTime = 0f;
             Menu = 0;
             BuildMenu();
+        }
+
+        public void ToggleScanlines()
+        {
+            Scanlines = !Scanlines;
+            if (!PressKeys.On) PlayerPrefs.SetInt(ScanKey, Scanlines ? 1 : 0);
         }
 
         /// <summary>The menu says how the sound is, and that may have changed.</summary>
@@ -147,20 +153,19 @@ namespace ScrapJockey
                     items.Add("GYM");
                     items.Add("CONTROLS");
                     items.Add("CREDITS");
-                    items.Add(SoundItem);
-                    items.Add(TalkItem);
+                    items.Add(OptionsItem);
                     if (!Application.isMobilePlatform) items.Add("QUIT");
                     MenuItems = items.ToArray();
                     break;
                 case Mode.Champion: MenuItems = new[] { "DEFEND THE TITLE", "TITLE" }; break;
                 case Mode.Retry: MenuItems = Defending ? new[] { "NEW RUN", "TITLE" } : exhibition != null && !designed ? new[] { "REMATCH", "TITLE" } : new[] { "REMATCH", "WORKSHOP", "TITLE" }; break;
-                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", Prompts.Item, TalkItem, SoundItem, "CONTROLS", "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", Prompts.Item, TalkItem, SoundItem, "CONTROLS", "RETIRE TO TITLE" }; break;
-                case Mode.Gym: MenuItems = Gym.I.Story ? new[] { "RESUME", SoundItem, "CONTROLS", "SKIP THE PRACTICE", "RETIRE TO TITLE" } : new[] { "RESUME", SoundItem, "CONTROLS", "LEAVE THE GYM" }; break;
+                case Mode.Bout: MenuItems = designed ? new[] { "RESUME", Prompts.Item, TalkItem, OptionsItem, "CONTROLS", "WORKSHOP", "RETIRE TO TITLE" } : new[] { "RESUME", Prompts.Item, TalkItem, OptionsItem, "CONTROLS", "RETIRE TO TITLE" }; break;
+                case Mode.Gym: MenuItems = Gym.I.Story ? new[] { "RESUME", OptionsItem, "CONTROLS", "SKIP THE PRACTICE", "RETIRE TO TITLE" } : new[] { "RESUME", OptionsItem, "CONTROLS", "LEAVE THE GYM" }; break;
                 default: MenuItems = new string[0]; break;
             }
         }
 
-        static string SoundItem => AudioHub.I.Muted ? "SOUND  (OFF)" : "SOUND";
+        static string OptionsItem => AudioHub.I.Muted ? "OPTIONS  (SOUND OFF)" : "OPTIONS";
         static string TalkItem => "ANNOUNCERS  " + (Ringside.Off ? "OFF" : "ON");
 
         /// <param name="story">The practice the story opens on (RSB-T70).</param>
@@ -174,6 +179,7 @@ namespace ScrapJockey
             PlayerRig.I.PowerScale = 1f;
             PlayerRig.I.Equip(Garage.Robot, Garage.Stats);
             Gym.I.Begin(story);
+            Arena.I.Dress(Venue.Well);
             Arena.I.Fill(0f, 0);        // nobody comes to watch practice
             SetMode(Mode.Gym);
         }
@@ -294,6 +300,7 @@ namespace ScrapJockey
             PlayerRig.I.Bot.Skill = 0.8f;
             PlayerRig.I.Equip(null);
             PlayerRig.I.PowerScale = 1f;
+            Arena.I.Dress(Venue.Well);
             Arena.I.Fill(0.5f, demoIndex);
             Match.I.Begin(Roster.All[demoIndex], true, won =>
             {
@@ -327,7 +334,13 @@ namespace ScrapJockey
         float House => Defending ? Mathf.Min(1f, 0.75f + 0.04f * Defences.Run) : StoryBout ? StoryMode.I.House : Mathf.Lerp(0.2f, 1f, Current / (Roster.All.Length - 1f));
 
         /// <summary>What the slate says is being boxed.</summary>
-        public string SlateFor => (Defending ? Defences.Challenger : Roster.All[Current]).Name + (StoryBout ? "     FIGHT " + (StoryMode.I.Settled + 1) + " OF 10" : "");
+        public string SlateFor => (Defending ? Defences.Challenger : Hired ?? Roster.All[Current]).Name + (StoryBout ? "     BOUT " + StoryMode.I.BoutNumber + " OF " + Jobs.Bouts : "");
+
+        /// <summary>One of the hundred, on a job in the story (RSB-T164), or null.</summary>
+        RobotDef Hired => StoryBout ? StoryMode.I.Def : null;
+
+        /// <summary>What the bout pays before combinations and bets.</summary>
+        public int PurseIf(bool won) => StoryBout ? StoryMode.I.Purse(won) : Condition.PurseFor(Place, won);
 
         /// <summary>On the way to a bout: past the slate, if there's money in it (RSB-T86).</summary>
         void ToBout()
@@ -338,7 +351,7 @@ namespace ScrapJockey
             Opponent.I.Hide();
             Effects.I.Clear();
             Hud.ClearTransient();
-            Slate.I.Chalk(Place);
+            Slate.I.Chalk(PurseIf(true), PurseIf(false));
             SetMode(Mode.Slate);
             if (Campaign.On) Campaign.Prepare();
         }
@@ -363,9 +376,10 @@ namespace ScrapJockey
             paid = settledUp = false;
             PrizeTitle = PrizeLine = FeeLine = "";
             Effects.I.Clear();
-            Arena.I.Fill(House, Current + Defences.Run * 11);
+            Arena.I.Dress(StoryBout ? StoryMode.I.Venue : Venue.Well);
+            Arena.I.Fill(House, (StoryBout ? StoryMode.I.BoutNumber : Current) + Defences.Run * 11);
             SetMode(Mode.Bout);
-            RobotDef def = Defending ? Defences.Challenger : exhibition ?? Roster.All[Current];
+            RobotDef def = Defending ? Defences.Challenger : exhibition ?? Hired ?? Roster.All[Current];
             Match.I.Begin(def, false, OnBoutDone);
             Ringside.I.Open(def.Name);
             AudioHub.I.House = Mathf.Lerp(0.35f, 1f, House);
@@ -375,6 +389,15 @@ namespace ScrapJockey
         bool takeHits;
         RobotDef exhibition;   // a robot from Robot Studio (RSB-T25), or the fighter -fight named: one bout, off the record
         bool designed;         // it's one of the workshop's opponents (RSB-T46), so the way back is there
+
+        /// <summary>-fight NAME -hard N: one of the hundred, as hard as that, 1 to 10.</summary>
+        static RobotDef OneOfTheHundred(string name, string[] args)
+        {
+            int at = Array.IndexOf(args, "-hard");
+            if (Jobs.Jockey(name) == null) return null;
+            float hard = at >= 0 && at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float h) ? h : 5f;
+            return Jobs.Make(name, hard, Mathf.CeilToInt(hard) + 1);
+        }
 
         static RobotDef LoadRobot(string path)
         {
@@ -397,7 +420,7 @@ namespace ScrapJockey
         {
             settledUp = true;
             ComboPay pay = PlayerRig.I.Pay;
-            int basic = Condition.PurseFor(Place, Match.I.Won), purse = pay.Of(basic), bets = Slate.I.Settle();
+            int basic = PurseIf(Match.I.Won), purse = pay.Of(basic), bets = Slate.I.Settle();
             Garage.Settle(purse, bets, PlayerRig.I.TakenHigh, PlayerRig.I.TakenLow, out int dents);
             FeeLine = "PURSE " + (pay.Count > 0 ? basic + " " + pay.Label + " COMBOS = " : "") + purse + (Slate.I.AnyTaken ? "          SIDE BETS " + (bets >= 0 ? "+" : "-") + Math.Abs(bets) : "") + "          " + dents + " NEW DENTS          SCRAP " + Garage.Scrap;
             Debug.Log("[ScrapJockey] paid: " + FeeLine + " (" + pay.Count + " combinations)");
@@ -407,6 +430,7 @@ namespace ScrapJockey
         void AwardParts()
         {
             paid = true;
+            if (Hired != null) return;      // a job pays in scrap; parts are won off the ten
             RobotDef d = Roster.All[Current];
             System.Collections.Generic.List<string> won = Garage.Win(d);
             PrizeTitle = won.Count > 0 ? (won.Count > 1 ? "PARTS WON FROM " : "PART WON FROM ") + d.Name : "YOU ALREADY HAVE ALL OF " + d.Name + "'S PARTS";
@@ -506,13 +530,13 @@ namespace ScrapJockey
             if (State == Mode.Workshop && WorkshopScreen.I.Naming) { WorkshopScreen.I.Tick(gi); return; }   // the letters are a name
             if (State == Mode.Online && OnlineMode.I.Typing) { if (OnlineMode.I.Tick(gi)) ToTitle(); return; }
             if (gi.ToggleSound) { AudioHub.I.ToggleMute(); BuildMenu(); AudioHub.I.Play(Sfx.Select); }
-            if (gi.ToggleScanlines) { Scanlines = !Scanlines; PlayerPrefs.SetInt(ScanKey, Scanlines ? 1 : 0); AudioHub.I.Play(Sfx.Select); }
+            if (gi.ToggleScanlines) { ToggleScanlines(); AudioHub.I.Play(Sfx.Select); }
             if (gi.TogglePixel) { PixelView.I.Toggle(); AudioHub.I.Play(Sfx.Select); }
             if (gi.ToggleFullscreen) { Screen.fullScreen = !Screen.fullScreen; AudioHub.I.Play(Sfx.Select); }
             if (SelfTest || galleryDir != null) return;
             if (BindsPage.IsOpen && State != Mode.Online) { BindsPage.Tick(gi); return; }
             if (CreditsPage.IsOpen) { CreditsPage.Tick(gi); return; }
-            if (SoundPage.IsOpen && State != Mode.Online) { SoundPage.Tick(gi); return; }     // online the bout goes on behind it
+            if (OptionsPage.IsOpen && State != Mode.Online) { OptionsPage.Tick(gi); return; }     // online the bout goes on behind it
 
             switch (State)
             {
@@ -661,7 +685,7 @@ namespace ScrapJockey
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else if (item.StartsWith("GYM")) ToGym();
                     else if (item.StartsWith("ANNOUNCERS")) { Ringside.Off = !Ringside.Off; BuildMenu(); }
-                    else if (item.StartsWith("SOUND")) SoundPage.Open();
+                    else if (item.StartsWith("OPTIONS")) OptionsPage.Open();
                     else if (item.StartsWith("QUIT")) Application.Quit();
                     break;
                 case Mode.Bout:
@@ -670,7 +694,7 @@ namespace ScrapJockey
                     else if (item.StartsWith("SKIP")) ToStory(StoryMode.I.Sparred);
                     else if (item.StartsWith("GAP")) { Prompts.Toggle(); BuildMenu(); }
                     else if (item.StartsWith("ANNOUNCERS")) { Ringside.Off = !Ringside.Off; BuildMenu(); }
-                    else if (item.StartsWith("SOUND")) SoundPage.Open();
+                    else if (item.StartsWith("OPTIONS")) OptionsPage.Open();
                     else if (item.StartsWith("CONTROLS")) BindsPage.Open();
                     else if (item.StartsWith("WORKSHOP")) ToWorkshop();
                     else ToTitle();
@@ -947,9 +971,23 @@ namespace ScrapJockey
             yield return new WaitForSecondsRealtime(0.5f);
             yield return Shot("19-credits");
             CreditsPage.Close();
-            SoundPage.Open();
-            yield return new WaitForSecondsRealtime(0.5f);
-            yield return Shot("19-sound");
+            for (int i = 0; i < 3; i++)
+            {
+                OptionsPage.Open(i);
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shot("19-options-" + i);
+            }
+            OptionsPage.Close();
+            // The three kinds of room (RSB-T164).
+            Current = 0;
+            StartBout();
+            foreach (Venue v in new[] { Venue.Den, Venue.Hall })
+            {
+                Arena.I.Dress(v);
+                Arena.I.Fill(v == Venue.Den ? 0.15f : 0.4f, 3);
+                yield return new WaitForSecondsRealtime(1.2f);
+                yield return Shot("20-" + v.ToString().ToLowerInvariant());
+            }
 
             Debug.Log("[ScrapJockey] self-test done");
             Application.Quit();

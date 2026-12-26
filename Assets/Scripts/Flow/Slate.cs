@@ -25,13 +25,13 @@ namespace ScrapJockey
         void Awake() => I = this;
 
         /// <summary>A new slate for a bout that pays. place is how far up the docket or the ladder it is, from 0.</summary>
-        public void Chalk(int place)
+        public void Chalk(int won, int lost)
         {
             Bets = SideBets.Offer(n => UnityEngine.Random.Range(0, n));
             Row = Bets.Length;
             tally = null;
-            IfWon = Condition.PurseFor(place, true);
-            IfLost = Condition.PurseFor(place, false);
+            IfWon = won;
+            IfLost = lost;
         }
 
         /// <summary>A bout that pays nothing has no slate.</summary>

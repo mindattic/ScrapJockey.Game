@@ -103,6 +103,14 @@ namespace ScrapJockey
                 case Who.Sunniva: return 1.02f;
                 case Who.Abara: return 0.58f;
                 case Who.Sharie: return 1.32f;
+                case Who.Silvestri: return 0.62f;
+                case Who.Thea: return 1.16f;
+                case Who.Abena: return 0.84f;
+                case Who.Seamus: return 0.95f;
+                case Who.Officer: return 1.02f;
+                case Who.House: return 0.5f;
+                case Who.Other: return 1.08f;
+                case Who.Rival: return 0.78f;
                 default: return 0.86f;
             }
         }

@@ -52,8 +52,11 @@ menus keep their own keys. It's all remembered, and PUT THEM ALL BACK undoes it.
 Enter confirms and Esc / P (Options on a pad) pauses. Other keys: M sound, C scanlines,
 V full-resolution view, F fullscreen. The pad rumbles with the hits.
 
-**SOUND** on the title, the pause menu, a story scene's menu and an online bout's menu has four sliders: master, sound effects (the crowd too), music, and
-voices (the announcers, and the ticks of the story's speakers). Up and down picks one, left and right moves it, or drag it. All start at 100% and are remembered.
+**OPTIONS** is on the title, the pause menu, a story scene's menu and an online bout's menu. Everything takes effect as you change it, and is remembered.
+
+- **Video:** window, borderless or full screen, resolution, V-sync, frame rate and brightness.
+- **Graphics:** chunky pixels on or off and how big, smooth edges, scan lines, how much of the crowd is drawn, screen shake, static, and flashes.
+- **Sound:** master, sound effects (the crowd too), music, voices (the announcers, and the ticks of the story's speakers), the announcers on or off, and all sound on or off.
 
 New to it? **GYM** on the title teaches each punch, balance, combinations and defence in twelve short lessons.
 
@@ -309,18 +312,25 @@ stays off your win-loss record.
 **STORY** is first on the title. You are a Scrap Jockey: part gladiator, part mechanic, part pilot, hired to settle other people's quarrels one against one.
 The Tau Ceti Expedition, which everybody aboard calls the Flotilla, is twelve sublight ships, 120 years into a 240-year crossing. Nobody sleeps through it. A civil war between the ships ended with one rule: no
 one fights with their own hands, and each side sends one jockey in one machine. In seventy days the Flotilla turns round to start slowing down, and every quarrel
-aboard has to be settled first. You drive for Arc Nine, the salvage ship. People call you Nine.
+aboard has to be settled first. You drive for Arc Nine, the salvage ship. People call you Nine. The roll
+says Albin Takahashi, and that you were struck off a year ago for throwing a bout. You never threw it.
 
 - **It opens with your gloves on.** Bettany talks you through a jab, a one-two, a block and the first gap in a practice frame, then the story starts. Tab
   (Select) skips a step.
-- **Ten quarrels, ten duels**, against the same ten fighters. You fight for the right to eat in Concourse 7B, two degrees on a thermostat, Sharie B.
+- **A hundred bouts, from Scrapper Rat to Champion of the Twelve Ships**, one against each of the hundred best jockeys, in an order that's partly yours.
+- **LOOK FOR WORK** opens the ships' manifests: all 11,300 people, their lives, and who they've stopped speaking to. Pick a quarrel, read what the neighbours say, and
+  talk both sides into settling it. Say the wrong thing twice and the door shuts. A lie works every time, and leaves bad blood that comes back to you.
+- **Where it's settled is up to you:** by the Accord in the ship's hall, with the Clerk reading, or in a scrappers' den, where it pays more, they come in harder and nobody stops it.
+- **Your own past comes round between jobs:** the friend who sold you, the teacher who saw it and said nothing, the wife who thinks you never wrote, how your father died, and
+  the soft-spoken tile layer behind it. There are jobs of the plot's own among them, and a knock-out cup.
+- **Ten matters on the docket**, against the ten fighters of the circuit. You fight for the right to eat in Concourse 7B, two degrees on a thermostat, Sharie B.
   Antoine-Desseray's hand in marriage. The Clerk reads both claims before the bell, and says how it was settled after.
 - **Losing never ends it.** The matter goes against you for now, the Clerk enters an appeal, and you fight it again.
 - **Between rounds** you see your corner, which has something to say about the fighter in front of you. The people you beat come and stand by you.
 - **Between fights** the docket shows what's settled, who hired you, who stands with you and how long there is until the Flotilla turns. The workshop is one press away.
 - **THE FLOTILLA**, on the same page, is the hundred best Scrap Jockeys, with you climbing them, and the twelve ships with their bridge crews.
-- **Story wins earn parts** just as circuit wins do. They don't count on the circuit's ladder, record or best times.
-- There is one real choice, after the ninth bout.
+- **Beating one of the ten earns parts** just as on the circuit; a job pays in scrap. Story bouts don't count on the circuit's ladder, record or best times.
+- There are two real choices: one after VESPER, and one after the last bell of all.
 - **The people, the places and the crowd are stills**, made with Midjourney and coloured in the game's reds. `tools/portraits` has the wording of every one and makes the game's copies.
 
 It saves as you go, apart from the circuit. Leave in the middle of a scene and that part starts again; leave in the middle of a bout and the matter is read again.
@@ -339,7 +349,7 @@ and as a caption under the clock. In the story each pair has a stake in the figh
 **The Well** is a drained water tank with benches all the way up. How full they are goes by the matter: five people standing in the pit for a quarrel over soup, everybody for a ship's future. A heavy hit goes
 through them: some leap up cheering, some are thrown back in their seats and some lean in and jeer, each in their own time, more of them the harder it was.
 
-How the campaign plays from end to end is in [docs/campaign-playthrough.md](docs/campaign-playthrough.md). The people and facts are in [docs/story-bible.md](docs/story-bible.md), and every word said is in `Assets/Scripts/Story/StoryScript.cs` and `StorySeason.cs`.
+How the campaign plays from end to end is in [docs/campaign-playthrough.md](docs/campaign-playthrough.md). The people and facts are in [docs/story-bible.md](docs/story-bible.md), and every word said is in `Assets/Scripts/Story`: `StoryScript.cs`, `StorySeason.cs` (the docket), `StoryPlot.cs` (the plot) and `Jobs.cs` (found work).
 
 ## The workshop: build your own Scrapper
 
@@ -474,9 +484,11 @@ Choose **ONLINE VS** on the title: open a room or join one, pick a robot, and bo
 - `ScrapJockey.Game.exe -workshop` opens the workshop with every part unlocked, and `-workshop opponents` on the opponents, with three
   random ones to look at if you have none. Nothing done in that session is saved.
 - `ScrapJockey.Game.exe -story <n>` starts the story at settlement n (0 the practice and the opening, 11 the ending). `-scene <name>` plays one scene, such as
-  `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the docket and
+  `opening`, `3-well`, `9-truth`, `10-lost`, `end-kept` or `last`; a wrong name lists them all in the log. `-scene season` is the docket,
+  `-scene manifest`, `talk`, `other` and `where` are the steps of finding work, and
   `-scene corner` the corner between rounds; add `-story <n>` to say how far in. `-story-auto` turns the pages itself and lets the bot box,
-  `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that and leaves the file shut. None of these save anything.
+  `-story-auto scenes` goes past the bouts as won, and `-story-auto kept` does that, leaves the file shut and hits Silvestri again.
+  `-fight FLYWHEEL -hard 5` is a bout with any of the hundred, as hard as that, 1 to 10. None of these save anything.
 - `ScrapJockey.Game.exe -campaign <dir>` has the bot play the whole story from an empty garage to the credits, repairing, tuning and betting as it goes, with a
   picture in `<dir>` every few seconds (`-every 6`). The log says how each bout went. `-campaign -quick` skips the scenes and boxes as fast as it can. `-skill 0.85`
   sets the bot. Nothing is saved.

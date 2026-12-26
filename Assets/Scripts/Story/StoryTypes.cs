@@ -3,11 +3,13 @@ namespace ScrapJockey
     /// <summary>Everyone who can speak in the story (RSB-T49).</summary>
     public enum Who
     {
-        None, Clerk, Bettany, Ossian, Wren, WrenGrown, Dov, Thole, Dray, Vantongeren, Mostyn, Lisk, Jory, Bram, Vey, Sunniva, Abara, Sharie
+        None, Clerk, Bettany, Ossian, Wren, WrenGrown, Dov, Thole, Dray, Vantongeren, Mostyn, Lisk, Jory, Bram, Vey, Sunniva, Abara, Sharie,
+        // The plot (RSB-T163), and whoever a found job is about: people with no picture of their own.
+        Silvestri, Thea, Abena, Seamus, Officer, Client, Other, Rival, House
     }
 
     /// <summary>The places a scene can be set in. Corner is the Well again, seen from the stool between rounds.</summary>
-    public enum Place { Well, Corner, Shop, Gallery, Window, Hatch }
+    public enum Place { Well, Corner, Shop, Gallery, Window, Hatch, Shuttle, Den, Hall, Wake }
 
     public enum BeatKind
     {
@@ -35,7 +37,7 @@ namespace ScrapJockey
         public bool ToNine;
         public float Level = 1f;
         public Sting Sting;
-        /// <summary>Only happens after this was done with the file: StoryScript.Opened or Kept.</summary>
+        /// <summary>Only happens after this was done with the file: StoryScript.Opened or Kept; with Silvestri, Down or Hit; or for work, Liar or Honest.</summary>
         public string Only;
     }
 

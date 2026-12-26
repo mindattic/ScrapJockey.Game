@@ -100,12 +100,12 @@ namespace ScrapJockey
 
         void Person(Who w)
         {
-            if (w == Who.None) { Wide(); return; }
+            if (w == Who.None || w >= Who.Client) { Wide(); return; }       // the people a found job is about have no pictures
             // The place comes first, long enough to see where this is.
             if (since < Look && cuts == 1) { waiting = w; return; }
             if (shown == w) return;
             shown = w;
-            Cut(w.ToString(), false);
+            Cut((w == Who.Officer ? Who.Sunniva : w).ToString(), false);
         }
 
         void Wide()

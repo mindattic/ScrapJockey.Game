@@ -103,7 +103,7 @@ namespace ScrapJockey
             earned += purse;
             betted += bets;
             boxed += m.FightSeconds;
-            Debug.Log("[ScrapJockey] campaign bout " + (StoryMode.I.Settled + 1) + " " + m.Def.Name + (m.Won ? " WON " : " LOST ") + m.ResultTitle + " round " + m.Round + ", " + N(m.FightSeconds) + "s, downs " +
+            Debug.Log("[ScrapJockey] campaign bout " + StoryMode.I.BoutNumber + " " + m.Def.Name + (m.Won ? " WON " : " LOST ") + m.ResultTitle + " round " + m.Round + ", " + N(m.FightSeconds) + "s, downs " +
                       m.OppKnockdowns + "-" + m.PlayerKnockdowns + ", hp " + N(p.Hp) + ", landed " + p.Landed + "/" + p.Thrown + ", hit " + p.TakenHits + ", blocks " + p.Blocks + ", evades " + p.Evades + ", combo " + p.BestCombo +
                       ", purse " + purse + ", bets " + bets + ", dents " + dents + ", scrap " + Garage.Scrap);
         }

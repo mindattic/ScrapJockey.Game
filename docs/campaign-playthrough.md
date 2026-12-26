@@ -1,5 +1,9 @@
 # Playing the campaign from start to finish (RSB-T89)
 
+**This was the campaign of ten fights.** It has a hundred now (RSB-T162): see [story-bible.md](story-bible.md). The new one has been run from the first page to the credits both ways
+round with every bout passed as won: 100 bouts, nobody met twice, hardness climbing from 1 to 10. The bot boxed the first seven of them for real and won, in 18 to 128 seconds each. **Nobody
+has boxed all hundred.** At about a minute and a half a bout with the pages between, expect six to eight hours.
+
 2026-12-26. The bot boxed and turned the pages (`-campaign`); it was watched in pictures taken every 1.5 to 5 seconds, with the sound off. No person has
 boxed it yet, and nobody has listened to it. The bot lands about 95% of what it throws and throws two or three punches a second, so its numbers flatter a player.
 

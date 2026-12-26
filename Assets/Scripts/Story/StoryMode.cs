@@ -22,7 +22,7 @@ namespace ScrapJockey
         public static bool Pictures { get; private set; }
         public static bool Auto { get; private set; }
 
-        enum Page { Front, Scene, Season, Credits, Board }
+        enum Page { Front, Scene, Season, Credits, Board, Manifest, Talk }
 
         struct Said { public string Who, Text; }
 
@@ -78,7 +78,7 @@ namespace ScrapJockey
         Settlement Matter => StoryScript.Season[Mathf.Clamp(state.at, 0, StoryScript.Season.Length - 1)];
 
         /// <summary>How full the Well is for it (RSB-T92).</summary>
-        public float House => Matter.House;
+        public float House => !OnJob ? Matter.House : Set != null ? Set.House : Jobs.HouseFor(state, state.job.den, state.job.client);
 
         /// <summary>How many matters are settled.</summary>
         public int Settled => state == null ? 0 : state.at;
@@ -102,7 +102,8 @@ namespace ScrapJockey
         {
             int all = StoryScript.Season.Length;
             state = new StoryState { at = Mathf.Clamp(startAt - 1, 0, all), step = (int)(startAt >= 1 ? Step.Before : Step.Spar) };
-            if (startAt > all) state.Step = Step.Ending;
+            for (int i = 0; i < state.at; i++) StorySave.Fought(state, StoryScript.Season[i].Fighter, true);
+            if (startAt > all) { state.Step = Step.Ending; state.end = autoKeeps ? StoryScript.Hit : StoryScript.Down; }
             if (state.at >= 9) state.file = autoKeeps ? StoryScript.Kept : StoryScript.Opened;
             string name = startScene;
             startScene = null;
@@ -111,7 +112,8 @@ namespace ScrapJockey
             Scene s = Find(name, ref owner);
             if (startAt < 0 && owner >= 0) state.at = owner;
             if (state.at >= 9 && state.file == "") state.file = autoKeeps ? StoryScript.Kept : StoryScript.Opened;
-            if (name == "season") { Season(); return; }
+            if (name == "season") { state.Step = Step.Season; state.told.AddRange(Array.ConvertAll(Array.FindAll(StoryScript.Plot, t => t.At == 0), t => t.Id)); Season(); return; }
+            if (PicturePage(name)) return;
             if (name == "corner") s = CornerScene(1);
             if (s == null)
             {
@@ -134,7 +136,14 @@ namespace ScrapJockey
                 yield return (m.Appeal, i);
             }
             foreach (Scene s in new[] { StoryScript.FileOpened, StoryScript.FileKept }) yield return (s, 8);
-            foreach (Scene s in new[] { StoryScript.EndOpened, StoryScript.EndKept, StoryScript.Last }) yield return (s, 10);
+            foreach (Turn t in StoryScript.Plot)
+            {
+                foreach (Scene s in t.Scenes) yield return (s, Mathf.Min(t.Gap, 9));
+                if (t.Job == null) continue;
+                yield return (t.Job.Before, Mathf.Min(t.Gap, 9));
+                yield return (t.Job.Won, Mathf.Min(t.Gap, 9));
+            }
+            foreach (Scene s in new[] { StoryScript.HandsDown, StoryScript.HitAgain, StoryScript.Home, StoryScript.EndOpened, StoryScript.EndKept, StoryScript.Last }) yield return (s, 10);
         }
 
         static Scene Find(string id, ref int owner)
@@ -202,9 +211,12 @@ namespace ScrapJockey
                 case Step.After: Play(Settle, Matter.After); break;
                 case Step.Season: Season(); break;
                 case Step.Ending:
-                    Play(() => { At(Step.Done); Credits(); }, state.file == StoryScript.Opened ? StoryScript.EndOpened : StoryScript.EndKept, StoryScript.Last);
+                    Play(() => { At(Step.Done); Credits(); }, StoryScript.Home, state.file == StoryScript.Opened ? StoryScript.EndOpened : StoryScript.EndKept, StoryScript.Last);
                     break;
                 case Step.Done: Season(); break;
+                case Step.Job: Play(Bout, Set != null ? Set.Before : Jobs.Reading(state.job)); break;
+                case Step.JobWon: Play(JobOver, Set != null ? Set.Won : Jobs.Result(state.job)); break;
+                case Step.JobLost: Play(JobOver, JobLost()); break;
             }
         }
 
@@ -231,7 +243,16 @@ namespace ScrapJockey
         public void BoutDone(bool won)
         {
             if (state == null) return;
-            if (!won) { state.losses++; state.appeals++; }
+            if (Pictures) Debug.Log("[ScrapJockey] story: bout " + BoutNumber + " " + (OnJob ? state.job.scrapper + " hard " + state.job.hard.ToString("0.0") + " made " + Designs.Difficulty(Def).ToString("0.0") + (state.job.set != "" ? " set " + state.job.set : " over " + state.job.over) : Matter.Fighter + " docket") + (won ? " won" : " lost") + ", " + Jobs.RankOf(state));
+            if (!won) state.appeals++;
+            StorySave.Fought(state, OnJob ? state.job.scrapper : Matter.Fighter, won);
+            if (OnJob)
+            {
+                state.job.won = won;
+                At(won ? Step.JobWon : Step.JobLost);
+                return;
+            }
+            if (!won) state.losses++;
             At(won ? Step.After : Step.Lost);
         }
 
@@ -246,9 +267,8 @@ namespace ScrapJockey
         void Settle()
         {
             state.at++;
-            state.losses = 0;
-            bool all = state.at >= StoryScript.Season.Length;
-            At(all ? Step.Ending : Step.Season);
+            state.losses = state.found = 0;
+            At(Step.Season);
             Resume();
         }
 
@@ -273,18 +293,24 @@ namespace ScrapJockey
         }
 
         void Front() => Still(Page.Front);
-        void Season() => Still(Page.Season);
+        void Season() { if (!TellPlot()) Still(Page.Season); }
         void Credits() => Still(Page.Credits);
 
         string[] Items
         {
             get
             {
-                if (menuOpen) return new[] { "RESUME", "WHAT WAS SAID", "SKIP THIS SCENE", "SOUND", "LEAVE TO TITLE" };
+                if (menuOpen) return new[] { "RESUME", "WHAT WAS SAID", "SKIP THIS SCENE", "OPTIONS", "LEAVE TO TITLE" };
                 if (page == Page.Front) return sure ? new[] { "KEEP MY STORY", "START AGAIN" } : new[] { "CONTINUE", "NEW STORY", "BACK" };
                 if (page != Page.Season) return new string[0];
                 if (state.Step == Step.Done) return new[] { "WORKSHOP", "THE FLOTILLA", "TITLE" };
-                return new[] { state.Step == Step.Appeal ? "APPEAL" : "NEXT FIGHT", Garage.HasNews ? "WORKSHOP (NEW PARTS)" : "WORKSHOP", "THE FLOTILLA", "TITLE" };
+                var list = new List<string>();
+                if (state.pending != "") list.Add(SetOf(state.pending).Title);
+                else if (state.Step == Step.Appeal) list.Add("APPEAL");
+                else if (DocketDue) list.Add("NEXT MATTER");
+                if (CanLook) list.Add("LOOK FOR WORK");
+                list.AddRange(new[] { Garage.HasNews ? "WORKSHOP (NEW PARTS)" : "WORKSHOP", "THE FLOTILLA", "TITLE" });
+                return list.ToArray();
             }
         }
 
@@ -298,13 +324,15 @@ namespace ScrapJockey
             if (item == "RESUME") menuOpen = false;
             else if (item == "WHAT WAS SAID") { menuOpen = false; OpenLog(); }
             else if (item == "SKIP THIS SCENE") { menuOpen = false; SkipScene(); }
-            else if (item == "SOUND") SoundPage.Open();
+            else if (item == "OPTIONS") OptionsPage.Open();
             else if (item == "CONTINUE") Resume();
             else if (item == "NEW STORY") { sure = true; menu = 0; }
             else if (item == "KEEP MY STORY") { sure = false; menu = 0; }
             else if (item == "START AGAIN") Begin(New());
             else if (item == "APPEAL") { At(Step.Reading); Resume(); }
-            else if (item == "NEXT FIGHT") { At(Step.Before); Resume(); }
+            else if (item == "LOOK FOR WORK") { if (Auto) FindJob(); else OpenManifest(); }
+            else if (page == Page.Season && state.pending != "" && item == SetOf(state.pending).Title) StartSet();
+            else if (item == "NEXT MATTER") { At(Step.Before); Resume(); }
             else if (item == "THE FLOTILLA") OpenBoard();
             else if (item.StartsWith("WORKSHOP")) ask = Ask.Workshop;
             else ask = Ask.Title;
@@ -345,11 +373,11 @@ namespace ScrapJockey
             captionText = "";
             StoryStage.I.Show(s);
             StoryAudio.I.Room(s.Place);
-            StoryAudio.I.Tune(s.Id == "opening" || s.Id == "6-names" || s.Id == "9-truth" || s.Id == "10-shop" || s.Id.StartsWith("end-") || s.Id == "last");
+            StoryAudio.I.Tune(s.Id == "opening" || s.Id == "6-names" || s.Id == "9-truth" || s.Id == "10-shop" || s.Id.StartsWith("end-") || s.Id == "last" || s.Id == "p4-final" || s.Id == "p6-home" || s.Id == "p6-card" || s.Id == "p9-thea" || s.Id == "p10-home");
             NextBeat();
         }
 
-        bool Counts(Beat b) => b.Only == null || b.Only == state.file;
+        bool Counts(Beat b) => b.Only == null || b.Only == state.file || b.Only == state.end || b.Only == (state.blood >= 4 ? StoryScript.Liar : StoryScript.Honest);
 
         /// <summary>Does everything up to the next thing that waits for a press.</summary>
         void NextBeat()
@@ -430,10 +458,12 @@ namespace ScrapJockey
         {
             string[] ways = now.Text.Split('|');
             Log("", ways[which]);
-            state.file = which == 0 ? StoryScript.Opened : StoryScript.Kept;
+            bool last = scene.Id == "p10-won";
+            if (last) state.end = which == 0 ? StoryScript.Down : StoryScript.Hit;
+            else state.file = which == 0 ? StoryScript.Opened : StoryScript.Kept;
             StoryAudio.I.Play(Sting.Low);
             queue.Clear();
-            queue.Enqueue(which == 0 ? StoryScript.FileOpened : StoryScript.FileKept);
+            queue.Enqueue(last ? (which == 0 ? StoryScript.HandsDown : StoryScript.HitAgain) : which == 0 ? StoryScript.FileOpened : StoryScript.FileKept);
             now = null;
             fading = true;
         }
@@ -521,6 +551,8 @@ namespace ScrapJockey
                 return;
             }
             if (page == Page.Board) { TickBoard(gi); return; }
+            if (page == Page.Manifest) { TickManifest(gi); return; }
+            if (page == Page.Talk) { TickTalk(gi); return; }
             Navigate(gi, page == Page.Season);
             if (gi.Back)
             {
@@ -588,8 +620,8 @@ namespace ScrapJockey
 
         Scene CornerScene(int round)
         {
-            Settlement m = Matter;
-            CornerLine l = m.Corner[Mathf.Clamp(round - 1, 0, m.Corner.Length - 1)];
+            CornerLine[] says = OnJob ? Jobs.Corner(Def) : Matter.Corner;
+            CornerLine l = says[Mathf.Clamp(round - 1, 0, says.Length - 1)];
             return new Scene
             {
                 Id = "corner", Place = Place.Corner,

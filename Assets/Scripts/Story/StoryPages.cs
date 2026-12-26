@@ -23,6 +23,8 @@ namespace ScrapJockey
                 case Page.Season: DrawSeason(); break;
                 case Page.Credits: DrawCredits(); break;
                 case Page.Board: DrawBoard(); break;
+                case Page.Manifest: DrawManifest(); break;
+                case Page.Talk: DrawTalk(); break;
             }
             if (page == Page.Scene && !menuOpen && !logOpen && Clicked(new Rect(0f, 0f, Ui.Width, Ui.Height)))
             {
@@ -139,7 +141,7 @@ namespace ScrapJockey
             float W = Ui.Width;
             Ui.Text(new Rect(0f, 66f, W, 70f), "THE STORY", 56, Pal.Bright);
             string where = state.Step == Step.Done ? "THE DOCKET IS CLEAR" : state.at == 0 && (state.Step == Step.Opening || state.Step == Step.Spar) ? "THE OPENING" :
-                           (state.Step == Step.Lost || state.Step == Step.Appeal ? "ON APPEAL:  " : "FIGHT " + Mathf.Min(state.at + 1, 10) + " OF 10, FOR:  ") + Matter.Matter.ToUpperInvariant();
+                           Jobs.RankOf(state) + "     BOUT " + BoutNumber + " OF " + Jobs.Bouts;
             Ui.Text(new Rect(0f, 568f, W, 30f), sure ? "THIS GIVES UP THE DOCKET SO FAR. PARTS YOU'VE WON ARE KEPT." : where, 20, Pal.Mid);
             DrawItems(604f, 24, true);
         }
@@ -185,19 +187,19 @@ namespace ScrapJockey
         const float Crossing = 240f, LightYears = 11.9f, TopSpeed = 2f * LightYears / Crossing;
         const int DocketDays = 70, DaysAFight = 7;
 
-        int DaysToTurnover => Mathf.Max(3, DocketDays - DaysAFight * state.at);
+        int DaysToTurnover => state.at >= StoryScript.Season.Length ? 1 : Mathf.Max(3, DocketDays - DaysAFight * Mathf.Max(0, state.at - 1) - (state.at < 1 ? 0 : DaysAFight * state.found / Jobs.Need(state.at)));
 
         void DrawSeason()
         {
             float W = Ui.Width, x = Mathf.Max(24f, W * 0.5f - 600f), wide = Mathf.Min(1200f, W - 48f), right = x + wide * 0.62f;
             Ui.Fill(new Rect(0f, StoryStage.Top, W, StoryStage.Tall), new Color(0f, 0f, 0f, 0.74f));
             Ui.Text(new Rect(x, 6f, 700f, 44f), "THE DOCKET", 34, Pal.Bright, TextAnchor.MiddleLeft);
-            Ui.Text(new Rect(x, 6f, wide, 44f), state.appeals == 0 ? "" : state.appeals == 1 ? "1 APPEAL" : state.appeals + " APPEALS", 18, Pal.Mid, TextAnchor.MiddleRight);
+            Ui.Text(new Rect(x, 6f, wide, 44f), Jobs.RankOf(state) + "     WON " + state.beat.Count + "  LOST " + state.appeals, 20, Pal.Bright, TextAnchor.MiddleRight);
 
             Settlement[] all = StoryScript.Season;
             for (int i = 0; i < all.Length; i++)
             {
-                bool past = i < state.at, next = i == state.at;
+                bool past = i < state.at, next = i == state.at && (DocketDue || state.Step == Step.Appeal || state.Step == Step.Lost);
                 float y = 60f + i * 43f;
                 if (next)
                 {
@@ -219,10 +221,17 @@ namespace ScrapJockey
             Stands(right, ref at, "BETTANY ROAKE", "trains you");
             Stands(right, ref at, "OSSIAN PELL", "keeps ARC-9 in one piece");
             Stands(right, ref at, "WREN ADEYEMI-STRAND", "carries the water, asks why");
-            for (int i = 0; i < state.at && i < all.Length; i++) Stands(right, ref at, all[i].Jockey == Who.Sunniva ? "SUNNIVA ROAKE" : all[i].JockeyName, all[i].Role);
+            for (int i = 0; i < state.at && i < all.Length; i++) Stands(right, ref at, all[i].Jockey == Who.Sunniva ? "SUNNIVA ROAKE" : all[i].JockeyName, all[i].Jockey == Who.Dov && Told("p6-berth") ? "was pleased to meet everybody" : all[i].Role);
+
+            // Between matters: how much work is to be had before the Clerk reads the next one, and how far there is to climb.
+            int need = Jobs.Need(state.at);
+            string work = state.Step == Step.Done ? "ALL HUNDRED BOUTS ARE SETTLED" : state.at >= all.Length ? "ONE DOOR LEFT" : DocketDue || state.Step == Step.Appeal ? "THE CLERK IS READY TO READ THE NEXT MATTER" :
+                          "JOBS DONE " + state.found + " OF " + need + " BEFORE THE NEXT MATTER IS READ";
+            Ui.Text(new Rect(x, 494f, wide, 24f), work + (state.blood > 0 ? "     BAD BLOOD " + state.blood : ""), 17, Pal.Bright, TextAnchor.MiddleLeft);
+            Ui.Text(new Rect(x, 494f, wide, 24f), Jobs.NextOf(state), 17, Pal.Mid, TextAnchor.MiddleRight);
 
             DrawVoyage(x, wide);
-            DrawItems(656f, 20, true);
+            DrawItems(656f, Items.Length > 4 ? 18 : 20, true);
         }
 
         static void Stands(float x, ref float y, string name, string role)
@@ -252,7 +261,7 @@ namespace ScrapJockey
             var plain = System.Globalization.CultureInfo.InvariantCulture;
             string say = "THE TAU CETI EXPEDITION          YEAR " + Mathf.RoundToInt(Crossing * 0.5f) + " OF " + Mathf.RoundToInt(Crossing) + "          " +
                 (TopSpeed * 100f).ToString("0.0", plain) + "% OF THE SPEED OF LIGHT          " +
-                (turned ? "SLOWING DOWN, ALL TWELVE SHIPS" : DaysToTurnover + " DAYS TO TURNOVER");
+                (turned ? "SLOWING DOWN, ALL TWELVE SHIPS" : DaysToTurnover + (DaysToTurnover == 1 ? " DAY" : " DAYS") + " TO TURNOVER");
             Ui.Text(new Rect(x, 584f, wide, 24f), say, 16, Pal.Mid);
             if (state.Step == Step.Appeal) Ui.Text(new Rect(x, 612f, wide, 26f), "THE CLERK HAS ENTERED YOUR APPEAL.", 18, Pal.Bright);
         }
