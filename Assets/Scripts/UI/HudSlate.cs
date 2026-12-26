@@ -11,7 +11,7 @@ namespace ScrapJockey
             Slate s = Slate.I;
             Ui.Fill(new Rect(0, 0, W, Ui.Height), new Color(0, 0, 0, 0.82f));
             Ui.Text(new Rect(0, 34f, W, 60f), "THE SLATE", 52, Pal.Bright);
-            Ui.Text(new Rect(0, 96f, W, 28f), "BY THE SIDE DOOR OF THE WELL. THE CLERK DOESN'T SEE IT.", 18, Pal.Mid);
+            Ui.Text(new Rect(0, 96f, W, 28f), g.StoryBout ? StoryMode.I.Room + ".  " + (StoryMode.I.Venue == Venue.Den ? "THERE'S NO CLERK TO SEE IT." : "BY THE SIDE DOOR. THE CLERK DOESN'T SEE IT.") : "BY THE SIDE DOOR OF THE WELL. THE CLERK DOESN'T SEE IT.", 18, Pal.Mid);
             Ui.Text(new Rect(x, 142f, wide, 30f), g.SlateFor, 24, Pal.Bright, TextAnchor.MiddleLeft);
             Ui.Text(new Rect(x, 142f, wide, 30f), "SCRAP  " + Garage.Scrap, 20, Pal.Mid, TextAnchor.MiddleRight);
             Ui.Text(new Rect(x, 172f, wide, 26f), "THE PURSE     WIN " + s.IfWon + "     LOSE " + s.IfLost, 20, Pal.Mid, TextAnchor.MiddleLeft);

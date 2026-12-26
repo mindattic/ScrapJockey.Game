@@ -12,8 +12,7 @@ namespace ScrapJockey
         static void Start()
         {
             if (Object.FindAnyObjectByType<Game>() != null) return;
-            Application.targetFrameRate = 60;
-            QualitySettings.vSyncCount = 0;
+            Settings.Pace();
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
             var root = new GameObject("ScrapJockey");

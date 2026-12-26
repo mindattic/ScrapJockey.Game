@@ -76,7 +76,7 @@ namespace ScrapJockey
                     break;
                 case Page.Bout:
                     Add(Seat >= 0 ? "KEEP BOXING" : "KEEP WATCHING", () => leaveMenu = false);
-                    Add("SOUND", SoundPage.Open);
+                    Add("OPTIONS", OptionsPage.Open);
                     Add("CONTROLS", BindsPage.Open);
                     Add(Seat >= 0 ? "GIVE UP THE BOUT" : "LEAVE", () => { if (net != null) net.Leave(); else { backToken = ""; Lose("You left while the line was down."); } });
                     break;
@@ -92,7 +92,7 @@ namespace ScrapJockey
 
         void Navigate(GameInput gi)
         {
-            if (SoundPage.IsOpen) { SoundPage.Tick(gi); return; }
+            if (OptionsPage.IsOpen) { OptionsPage.Tick(gi); return; }
             if (BindsPage.IsOpen) { BindsPage.Tick(gi); return; }
             if (page == Page.Bout)
             {

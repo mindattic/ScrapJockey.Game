@@ -61,7 +61,7 @@ namespace ScrapJockey
             // The sliders are over everything, so they get the mouse first (RSB-T97).
             if (CreditsPage.IsOpen && Event.current.type != EventType.Repaint) { CreditsPage.Draw(); Ui.Reset(); return; }
             if (BindsPage.IsOpen && Event.current.type != EventType.Repaint) { BindsPage.Draw(); Ui.Reset(); return; }
-            if (SoundPage.IsOpen && Event.current.type != EventType.Repaint) { SoundPage.Draw(); Ui.Reset(); return; }
+            if (OptionsPage.IsOpen && Event.current.type != EventType.Repaint) { OptionsPage.Draw(); Ui.Reset(); return; }
 
             switch (g.State)
             {
@@ -111,12 +111,14 @@ namespace ScrapJockey
 
             if (CreditsPage.IsOpen) CreditsPage.Draw();
             if (BindsPage.IsOpen) BindsPage.Draw();
-            if (SoundPage.IsOpen) SoundPage.Draw();
+            if (OptionsPage.IsOpen) OptionsPage.Draw();
 
             float flash = Juice.I != null ? Juice.I.FlashAlpha : 0f;
             if (flash > 0.01f) Ui.Fill(new Rect(0, 0, Ui.Width, Ui.Height), new Color(1f, 0f, 0f, flash * 0.35f));
             Ui.Reset();
             if (g.Scanlines) DrawScanlines();
+            float dim = 0.5f * (1f - Settings.Brightness.Share);
+            if (dim > 0.001f && Event.current.type == EventType.Repaint) Ui.Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, dim));
         }
 
         // ---------------------------------------------------------------- title, menus

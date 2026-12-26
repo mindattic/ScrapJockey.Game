@@ -40,7 +40,7 @@ namespace ScrapJockey
         }
 
         /// <summary>About how many rows of pixels the picture is drawn at: enough for the armour's edges to stay crisp.</summary>
-        public const float Lines = 360f;
+        public static float Lines => Settings.Lines;
 
         // Punch drunk (RSB-T40). As the pilot takes punishment the armour loses its outlines and smooth steps, and the
         // picture coarsens a whole pixel at a time until it looks like a 16-bit console's. Each hit also knocks the
@@ -110,7 +110,7 @@ namespace ScrapJockey
         void Link(bool fighting)
         {
             float left = fighting && PlayerRig.I.MaxHp > 0f ? Mathf.Clamp01(PlayerRig.I.Hp / PlayerRig.I.MaxHp) : 1f;
-            float to = Mathf.Pow(1f - left, 1.6f), bad = left < Critical ? Mathf.Lerp(0.45f, 1f, 1f - left / Critical) : 0f;
+            float most = Settings.Static.Share, to = most * Mathf.Pow(1f - left, 1.6f), bad = left < Critical ? most * Mathf.Lerp(0.45f, 1f, 1f - left / Critical) : 0f;
             weak = fighting ? Mathf.MoveTowards(weak, to, Time.unscaledDeltaTime * 0.8f) : 0f;
             broken = fighting ? Mathf.MoveTowards(broken, bad, Time.unscaledDeltaTime * 1.5f) : 0f;
         }

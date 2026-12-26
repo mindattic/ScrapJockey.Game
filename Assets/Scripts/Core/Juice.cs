@@ -24,8 +24,8 @@ namespace ScrapJockey
 
         /// <summary>A hit-stop runs on real time, so trials, which don't, go without.</summary>
         public void HitStop(float seconds) => stopLeft = Trials.On ? 0f : Mathf.Max(stopLeft, seconds);
-        public void Shake(float amount) => shake = Mathf.Max(shake, amount);
-        public void Flash(float alpha) => flash = Mathf.Max(flash, alpha);
+        public void Shake(float amount) => shake = Mathf.Max(shake, amount * Settings.Shake.Share);
+        public void Flash(float alpha) => flash = Mathf.Max(flash, alpha * Settings.Flashes.Share);
 
         /// <summary>The game's pause overrides hit-stop; both drive Time.timeScale from here only.</summary>
         public void SetPaused(bool p)
