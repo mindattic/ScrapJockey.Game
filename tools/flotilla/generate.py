@@ -5,6 +5,7 @@ The crossing, year by year (RSB-T87, RSB-T90): everyone who has ever lived aboar
 
 Writes  Data/Prose/scrapjockey.universe.json          the universe, for `prose --universe-import`
         Assets/Resources/Flotilla/flotilla.json       the ships and the hundred, for the game
+        Assets/Resources/Flotilla/manifest.bytes      everyone alive and who they're at odds with, for finding work (gzip)
         docs/flotilla.md                              the ships, crews, hundred, gangs and riots, to read
         docs/design/flotilla-roll/data.js             everyone, dead and alive, for the page beside it
 
@@ -562,8 +563,8 @@ assert not bad, bad[:5]
 
 uni = dict(id="scrapjockey", name="Scrap Jockey", tagline="Built from scrap. Nobody bleeds.", era="Year 120 of 240", setting="The Tau Ceti Expedition, twelve sublight ships at the halfway point",
            logline="Aboard a flotilla where nobody can sleep through the crossing or walk away from a quarrel, hired Scrap Jockeys in machines made of rubbish settle everybody else's differences, one against one.",
-           rules=["Nothing goes faster than light.", "There is no cold sleep.", "Everyone in Generation 0 is dead.", "Any quarrel may be brought to the Well, and is fought one against one.", "A Scrapper is made only of what nobody needs, and doesn't think.", "Nobody dies in the ring, ever.",
-                  "No aliens, no magic, no killer machines.", "Nobody is a villain.", "No person is ever a prize.", "Nine is never named or described."])
+           rules=["Nothing goes faster than light.", "There is no cold sleep.", "Everyone in Generation 0 is dead.", "Any quarrel may be brought to the Well, and is fought one against one.", "A Scrapper is made only of what nobody needs, and doesn't think.", "Nobody had died in the ring in forty-one years, until Dov Kessany did.",
+                  "No aliens, no magic, no killer machines.", "Everybody has a reason. Matteo Silvestri has one too, and is a murderer.", "No person is ever a prize.", "Nine is Albin Takahashi, who never speaks on the page."])
 def save(path, text):
     path = os.path.join(ROOT, path); os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f: f.write(text)
@@ -574,6 +575,17 @@ save("Assets/Resources/Flotilla/flotilla.json", js(dict(ships=ships_out, jockeys
 idx = {p.i: k for k, p in enumerate(people)}
 save("docs/design/flotilla-roll/data.js", "window.ROLL=" + js(dict(ships=ships_out, gangs=[G["name"] for G in gangs], people=[[p.full, p.gen, p.born, p.died or 0, p.arc, p.home, idx[p.ma.i] if p.ma else -1, idx[p.pa.i] if p.pa else -1, idx[p.mate.i] if p.mate else -1,
      p.job or "", p.bio or (("Died in year %d%s." % (p.died, " " + p.how if p.how else ""))), p.rec["rank"] if p.rec else 0, -1 if p.gang is None else p.gang, p.status] for p in people])) + ";\n")
+
+# The ships' manifests, for Nine to find work in (RSB-T169): everyone alive, a line each, and who they're at odds with.
+at = {p.i: k for k, p in enumerate(alive)}
+def line(p):
+    odds = {}
+    for y, q, over in p.grudge:
+        if q.i in at and q is not p and q.age() >= 16 and p.age() >= 16: odds[q.i] = f"{at[q.i]}:{y}:{over}"
+    kind = "you" if p.name == "Albin Takahashi" and p.arc == 11 else "known" if p.canon or p.rec else ""
+    return "\t".join([p.name, str(p.age()), str(p.gen), str(p.arc), p.post.lower() if p.post else p.job or "", kind, "|".join(odds.values()), p.bio])
+import gzip
+with open(os.path.join(ROOT, "Assets/Resources/Flotilla/manifest.bytes"), "wb") as f: f.write(gzip.compress("\n".join(map(line, alive)).encode("utf-8"), 9, mtime=0))
 
 sleepy = sorted([p for p in alive if p.gen == 1], key=lambda p: p.born)
 o = ["# The Tau Ceti Expedition", "", "Written by `tools/flotilla/generate.py`; change that and run it again, not this. Everyone aboard, with families and biographies, is in `docs/design/flotilla-roll/index.html` and in the Prose universe `scrapjockey`.", "",
